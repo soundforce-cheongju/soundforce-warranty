@@ -533,8 +533,8 @@
       </div>
 
       <div class="field">
-        <label for="f-plate">차량번호</label>
-        <input type="text" id="f-plate" autocomplete="off" placeholder="예: 12가 3456">
+        <label for="f-plate">차량번호 (차대번호)</label>
+        <input type="text" id="f-plate" autocomplete="off" placeholder="예: 12가 3456 / 차대번호 17자리">
       </div>
 
       <div class="field">
@@ -1114,7 +1114,7 @@
     lines.push("");
     if(d.customer) lines.push("· 고객명 : " + d.customer);
     if(d.car)      lines.push("· 차종 : " + d.car);
-    if(d.plate)    lines.push("· 차량번호 : " + d.plate);
+    if(d.plate)    lines.push("· 차량번호 (차대번호) : " + d.plate);
     if(d.serviceMsg) lines.push("· 시공 항목 : " + d.serviceMsg);
     if(d.product)  lines.push("· 시공 품목 : " + d.product);
     lines.push("· 시공일 : " + d.date);
@@ -1552,7 +1552,7 @@
     var rows = [
       ["고객명", d.customer || "—", false],
       ["차종", d.car || "—", false],
-      ["차량번호", d.plate || "—", false],
+      ["차량번호 (차대번호)", d.plate || "—", false],
       ["시공 품목", d.item || "—", false],
       ["시공일", d.date, false],
       ["보증기간", d.term, false],
