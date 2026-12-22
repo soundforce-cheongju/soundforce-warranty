@@ -342,7 +342,10 @@
     transform:rotate(-45deg) translate(0,-1px);opacity:0;transition:.12s;
   }
   .svc-chip .txt{line-height:1.25;white-space:nowrap}
-  .svc-chip input:checked ~ .txt{color:var(--gold-l)}
+  .svc-chip .txt-wrap{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .svc-chip .sub{font-size:11px;font-weight:600;letter-spacing:0;color:var(--gold);opacity:.85;margin-top:3px;white-space:nowrap}
+  .svc-chip input:checked ~ .txt-wrap .txt{color:var(--gold-l)}
+  .svc-chip input:checked ~ .txt-wrap .sub{opacity:1;color:var(--gold-l)}
   .svc-chip:has(input:checked){
     border-color:rgba(201,168,106,.68);
     background:linear-gradient(180deg,rgba(201,168,106,.17),rgba(201,168,106,.05));
@@ -514,22 +517,22 @@
           <label class="svc-chip">
             <input type="checkbox" id="svc-glass" name="f-svc" value="유리막코팅" checked>
             <span class="box" aria-hidden="true"></span>
-            <span class="txt">유리막코팅</span>
+            <span class="txt-wrap"><span class="txt">유리막코팅</span><span class="sub" data-warranty-for="유리막코팅">보증 1년</span></span>
           </label>
           <label class="svc-chip">
             <input type="checkbox" id="svc-leather" name="f-svc" value="가죽코팅">
             <span class="box" aria-hidden="true"></span>
-            <span class="txt">가죽코팅</span>
+            <span class="txt-wrap"><span class="txt">가죽코팅</span><span class="sub" data-warranty-for="가죽코팅">보증 6개월</span></span>
           </label>
           <label class="svc-chip">
             <input type="checkbox" id="svc-rain" name="f-svc" value="유리발수">
             <span class="box" aria-hidden="true"></span>
-            <span class="txt">유리발수</span>
+            <span class="txt-wrap"><span class="txt">유리발수</span><span class="sub" data-warranty-for="유리발수">보증 6개월</span></span>
           </label>
           <label class="svc-chip">
             <input type="checkbox" id="svc-ppf" name="f-svc" value="PPF">
             <span class="box" aria-hidden="true"></span>
-            <span class="txt">PPF</span>
+            <span class="txt-wrap"><span class="txt">PPF</span><span class="sub" data-warranty-for="PPF">보증 1년</span></span>
           </label>
         </div>
         <div class="ppf-panel" id="ppf-panel">
@@ -545,7 +548,7 @@
             </div>
           </div>
         </div>
-        <div class="hint">시공한 항목을 모두 체크하세요. 체크한 내용이 보증서 제목과 <b>시공 항목</b>에 표시됩니다.</div>
+        <div class="hint">시공한 항목을 모두 체크하세요. 체크한 항목과 보증기간이 보증서 제목·시공 항목·<b>시공 내용</b>에 들어갑니다.</div>
       </div>
 
       <div class="field" id="field-item">
@@ -570,14 +573,20 @@
             <label for="f-term">보증기간</label>
             <select id="f-term">
               <option value="6">6개월</option>
-              <option value="12">1년</option>
+              <option value="12" selected>1년</option>
               <option value="24">2년</option>
-              <option value="36" selected>3년</option>
+              <option value="36">3년</option>
               <option value="60">5년</option>
+              <option value="__mixed">항목별 상이</option>
+              <option value="__tbd">별도 안내 (미정)</option>
             </select>
           </div>
         </div>
         <div class="expiry-line">보증 만료일 <strong id="f-expiry-preview">—</strong></div>
+        <div class="hint" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="flex:1 1 170px">체크한 시공 항목의 보증기간에 맞춰 자동으로 정해집니다. 직접 바꿀 수도 있어요.</span>
+          <button class="ghost-btn" id="btn-term-auto" type="button" style="padding:5px 9px;font-size:11px;flex:0 0 auto">항목 기간으로 맞추기</button>
+        </div>
       </div>
 
       <div class="field">
@@ -591,8 +600,8 @@
 
       <div class="field">
         <label for="f-work">시공 내용 / 특이사항</label>
-        <textarea id="f-work" rows="2" spellcheck="false"></textarea>
-        <div class="hint">줄바꿈으로 항목을 나눌 수 있습니다.</div>
+        <textarea id="f-work" rows="4" spellcheck="false"></textarea>
+        <div class="hint">체크한 시공 항목과 보증기간이 자동으로 들어갑니다. 직접 적은 특이사항은 그대로 유지되며, 필요하면 직접 고쳐도 됩니다.</div>
       </div>
 
       <div class="field">
@@ -702,7 +711,6 @@
   };
   var SHOP_KEY = "soundforce.warranty.shop";
 
-  var DEFAULT_WORK = "전처리 탈지 · 정밀 광택 · 유리막 코팅 2코트 시공";
   var DEFAULT_NOTICE = [
     "시공 후 48시간 동안은 세차 및 물세차를 삼가 주세요. (코팅막 경화 시간)",
     "자동세차기 사용은 코팅막에 미세 스크래치를 남길 수 있어 자제해 주세요.",
@@ -716,7 +724,8 @@
   var toastEl = $("#toast");
   var zoomEl = $("#zoom");
   var msgEdited = false;
-  var workEdited = false;
+  var termTouched = false;        // 사용자가 보증기간을 직접 고른 경우 true (체크 변경으로 덮어쓰지 않음)
+  var docShowWarranty = true;     // 예전 링크(항목별 보증기간이 없던 보증서)는 배지에 보증기간을 붙이지 않는다
 
   /* ============================================================
      시공 서비스 (체크박스) · PPF 종류
@@ -731,6 +740,14 @@
   };
   var SERVICE_CONFIRM_NAMES = {
     "유리막코팅": "유리막 코팅", "가죽코팅": "가죽 코팅", "유리발수": "유리 발수", "PPF": "PPF"
+  };
+  /* 항목별 보증기간 (개월). 숫자를 바꾸면 체크 UI·보증서·문자·링크에 모두 반영된다.
+     null 로 두면 "보증 별도 안내" 로 표시된다. */
+  var SERVICE_WARRANTY = {
+    "유리막코팅": 12,      // 보증 1년
+    "가죽코팅": 6,        // 보증 6개월
+    "유리발수": 6,        // 보증 6개월
+    "PPF": 12             // 보증 1년 (3종·4종·5종·7종 공통)
   };
 
   function checkedServices(){
@@ -747,13 +764,28 @@
     return el ? el.value : "";
   }
 
-  function serviceLabel(name, ppf, spaced){
-    if(name === "PPF" && ppf) return spaced === false ? ("PPF(" + ppf + ")") : ("PPF (" + ppf + ")");
+  function monthsToLabel(m){
+    return (m % 12 === 0) ? (m / 12) + "년" : m + "개월";
+  }
+
+  function warrantyLabelFor(name){
+    var m = SERVICE_WARRANTY[name];
+    return (typeof m === "number" && m > 0) ? ("보증 " + monthsToLabel(m)) : "보증 별도 안내";
+  }
+
+  /* PPF 는 종수를 붙인다: "PPF 5종" */
+  function serviceLabel(name, ppf){
+    if(name === "PPF" && ppf) return "PPF " + ppf;
     return name;
   }
 
-  function serviceText(list, ppf, spaced){
-    return (list || []).map(function(name){ return serviceLabel(name, ppf, spaced); }).join(" · ");
+  /* 보증기간까지 붙인 표기: "PPF 5종 (보증 별도 안내)" */
+  function serviceWithWarranty(name, ppf){
+    return serviceLabel(name, ppf) + " (" + warrantyLabelFor(name) + ")";
+  }
+
+  function serviceListText(list, ppf){
+    return (list || []).map(function(name){ return serviceWithWarranty(name, ppf); }).join(" · ");
   }
 
   function certTitle(d){
@@ -778,13 +810,59 @@
     return "위와 같이 시공 및 보증 내용을 확인합니다.";
   }
 
-  /* 체크한 서비스에 맞는 기본 시공 내용 (사용자가 직접 고친 뒤에는 덮어쓰지 않는다) */
-  function autoWorkText(){
+  /* 체크한 항목 → 시공 내용 칸에 자동으로 들어가는 줄들 */
+  function buildAutoWorkLines(){
     var list = checkedServices();
     var ppf = ppfTier();
-    if(list.length === 0) return DEFAULT_WORK;
-    if(list.length === 1 && list[0] === "유리막코팅") return DEFAULT_WORK;
-    return serviceText(list, ppf, true) + " 시공";
+    return list.map(function(name){ return serviceWithWarranty(name, ppf); }).join("\n");
+  }
+
+  /* 이전에 자동으로 넣은 줄(예: "유리막코팅 (보증 1년)")인지 판별 */
+  var AUTO_WORK_RE = /^(?:유리막코팅|가죽코팅|유리발수|PPF(?:\s*\d+종)?)\s*\(보증 [^)]+\)$/;
+
+  /* 시공 내용 칸에서 자동 줄만 새걸로 바꾸고, 사용자가 직접 적은 줄은 아래에 그대로 남긴다 */
+  function syncWorkText(){
+    var el = $("#f-work");
+    if(!el) return;
+    var prevLines = (el.value || "").split(/\r?\n/);
+    var keep = [];
+    prevLines.forEach(function(line){
+      if(!AUTO_WORK_RE.test(line.trim())) keep.push(line);
+    });
+    while(keep.length && keep[0].trim() === "") keep.shift();
+    while(keep.length && keep[keep.length - 1].trim() === "") keep.pop();
+    var auto = buildAutoWorkLines();
+    var out = auto;
+    if(keep.length){ out = auto ? (auto + "\n" + keep.join("\n")) : keep.join("\n"); }
+    if(el.value !== out) el.value = out;
+  }
+
+  /* 체크한 항목들의 보증기간 → 단일 보증기간 선택값 자동 결정 */
+  function autoTermValue(){
+    var list = checkedServices();
+    if(!list.length) return null;
+    var known = [], hasTbd = false;
+    list.forEach(function(name){
+      var m = SERVICE_WARRANTY[name];
+      if(typeof m === "number" && m > 0){ if(known.indexOf(m) < 0) known.push(m); }
+      else hasTbd = true;
+    });
+    if(!hasTbd && known.length === 1) return String(known[0]);
+    if(hasTbd && known.length === 0) return "__tbd";
+    return "__mixed";
+  }
+
+  function syncTermFromServices(force){
+    if(termTouched && !force) return;
+    var v = autoTermValue();
+    if(v === null) return;
+    setTermSelect(v);
+  }
+
+  function applyWarrantySubLabels(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-warranty-for]"), function(el){
+      el.textContent = warrantyLabelFor(el.getAttribute("data-warranty-for"));
+    });
   }
 
   /* ============================================================
@@ -811,10 +889,11 @@
   }
 
   function expireISO(){
+    var months = parseInt($("#f-term").value, 10);
+    if(!(months > 0)) return "";
     var iso = $("#f-date").value || todayISO();
     var p = iso.split("-");
     if(p.length !== 3) return "";
-    var months = parseInt($("#f-term").value, 10) || 36;
     var base = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
     base.setMonth(base.getMonth() + months);
     base.setDate(base.getDate() - 1);          // 시공일 + N개월 - 1일
@@ -822,9 +901,12 @@
   }
 
   function termLabel(){
-    var months = parseInt($("#f-term").value, 10) || 36;
-    if(months % 12 === 0) return (months / 12) + "년";
-    return months + "개월";
+    var v = $("#f-term").value;
+    if(v === "__mixed") return "항목별 상이";
+    if(v === "__tbd") return "별도 안내";
+    var months = parseInt(v, 10);
+    if(!(months > 0)) return "별도 안내";
+    return monthsToLabel(months);
   }
 
   function makeNumber(){
@@ -871,8 +953,14 @@
     var product = (services.indexOf("유리막코팅") >= 0) ? itemValue() : "";
     var itemRow = services.length ? services.map(function(name){
       if(name === "유리막코팅") return product || "유리막코팅";
-      return serviceLabel(name, ppf, true);
+      return serviceLabel(name, ppf);
     }).join(" · ") : "—";
+    var termText = termLabel();
+    var chipLabels = services.map(function(name){
+      return docShowWarranty ? serviceWithWarranty(name, ppf) : serviceLabel(name, ppf);
+    });
+    var serviceMsg = docShowWarranty ? serviceListText(services, ppf)
+      : services.map(function(name){ return serviceLabel(name, ppf); }).join(" · ");
     return {
       no:       ($("#f-no").value || "").trim(),
       customer: ($("#f-customer").value || "").trim(),
@@ -883,11 +971,12 @@
       product:  product,
       services: services,
       ppf:      ppf,
-      serviceText: serviceText(services, ppf, true),
-      serviceMsg:  serviceText(services, ppf, false),
+      serviceText: serviceMsg,
+      serviceMsg:  serviceMsg,
+      chipLabels:  chipLabels,
       date:     isoToPretty(iso),
-      term:     termLabel(),
-      expiry:   isoToPretty(expireISO()),
+      term:     termText,
+      expiry:   (parseInt($("#f-term").value, 10) > 0) ? isoToPretty(expireISO()) : termText,
       work:     ($("#f-work").value || "").trim(),
       notice:   noticeLines(),
       stamp:    $("#f-stamp").checked,
@@ -914,7 +1003,8 @@
     if(d.serviceMsg) lines.push("· 시공 항목 : " + d.serviceMsg);
     if(d.product)  lines.push("· 시공 품목 : " + d.product);
     lines.push("· 시공일 : " + d.date);
-    lines.push("· 보증기간 : " + d.term + " (" + d.expiry + " 까지)");
+    if(d.expiry && d.expiry !== d.term) lines.push("· 보증기간 : " + d.term + " (" + d.expiry + " 까지)");
+    else lines.push("· 보증기간 : " + d.term);
     if(d.no)       lines.push("· 보증서 번호 : " + d.no);
     var nt = (d.notice && d.notice.length ? d.notice : []).slice(0, 3);
     if(nt.length){
@@ -980,7 +1070,7 @@
       services:  services,
       ppf:       ppf,
       date:      $("#f-date").value || "",
-      months:    parseInt($("#f-term").value, 10) || 36,
+      months:    termSelectValue(),
       details:   ($("#f-work").value || "").trim(),
       notes:     ($("#f-notice").value || "").trim(),
       stamp:     $("#f-stamp").checked,
@@ -992,7 +1082,7 @@
 
   /* 짧은 키로 묶고, 기본값과 같은 항목은 빼기 */
   function buildPayload(src){
-    var o = {};
+    var o = { v: 2 };
     if(src.no)      o.no = src.no;
     if(src.name)    o.nm = src.name;
     if(src.car)     o.car = src.car;
@@ -1032,22 +1122,37 @@
     }catch(e){ return null; }
   }
 
-  function setTermSelect(months){
-    var sel = $("#f-term"), found = false;
+  function termSelectValue(){
+    var v = $("#f-term").value;
+    if(v === "__mixed") return "mixed";
+    if(v === "__tbd") return "tbd";
+    var m = parseInt(v, 10);
+    return (m > 0) ? m : 12;
+  }
+
+  function setTermSelect(val){
+    var sel = $("#f-term"), want = String(val), found = false;
     for(var i = 0; i < sel.options.length; i++){
-      if(parseInt(sel.options[i].value, 10) === months){ found = true; break; }
+      if(sel.options[i].value === want){ found = true; break; }
     }
     if(!found){
-      var opt = document.createElement("option");
-      opt.value = String(months);
-      opt.textContent = (months % 12 === 0) ? (months / 12) + "년" : months + "개월";
-      sel.appendChild(opt);
+      var months = parseInt(val, 10);
+      if(months > 0){
+        var opt = document.createElement("option");
+        opt.value = String(months);
+        opt.textContent = (months % 12 === 0) ? (months / 12) + "년" : months + "개월";
+        sel.appendChild(opt);
+        want = String(months);
+      }else{
+        want = "12";
+      }
     }
-    sel.value = String(months);
+    sel.value = want;
   }
 
   /* 링크의 정보를 (숭은) 입력값에 그대로 채운다 — 그리는 방식은 관리자 화면과 같게 유지 */
   function applyPayload(o){
+    docShowWarranty = (o.v === 2);          // v:2 부터 항목별 보증기간이 들어간 링크
     $("#f-no").value       = o.no || "";
     $("#f-customer").value = o.nm || "";
     $("#f-phone").value    = "";            // 개인정보 보호: 연락처는 링크에 담지 않는다
@@ -1069,9 +1174,10 @@
     $("#f-item-custom").style.display = ($("#f-item").value === "__custom") ? "block" : "none";
 
     $("#f-date").value = o.dt || todayISO();
-    setTermSelect(parseInt(o.yr, 10) || 36);
+    if(o.yr === "mixed" || o.yr === "__mixed") setTermSelect("__mixed");
+    else if(o.yr === "tbd" || o.yr === "__tbd") setTermSelect("__tbd");
+    else setTermSelect(parseInt(o.yr, 10) || 36);
 
-    $("#f-work").value   = (o.de != null) ? o.de : DEFAULT_WORK;
     $("#f-notice").value = (o.nt != null) ? o.nt : DEFAULT_NOTICE;
     $("#f-stamp").checked = (o.st === 0) ? false : true;
 
@@ -1093,6 +1199,7 @@
     var tr = document.querySelector('input[name="f-ppf-tier"][value="' + tier + '"]');
     if(tr) tr.checked = true;
     syncServiceUI();
+    $("#f-work").value = (o.de != null) ? o.de : buildAutoWorkLines();
   }
 
   function copyText(txt, okMsg){
@@ -1390,26 +1497,38 @@
     var y = rowTop + rows.length * rowH + 52;
     sectionHeading(c, "시공 내용", 118, y);
 
-    var workText = d.work || DEFAULT_WORK;
+    var workLines = [];
     var workSize = 21, workLH = 31, maxWorkWidth = W - 236;
-    c.font = "400 " + workSize + "px " + SANS;
-    var workLines = wrapLines(c, workText, maxWorkWidth);
-    if(workLines.length > 2){
-      workSize = 19; workLH = 28;
+    var workText = d.work || "";
+    if(workText){
       c.font = "400 " + workSize + "px " + SANS;
       workLines = wrapLines(c, workText, maxWorkWidth);
-    }
-    if(workLines.length > 3){
-      workLines = workLines.slice(0, 3);
-      workLines[2] = workLines[2].replace(/.$/, "…");
+      if(workLines.length > 2){
+        workSize = 19; workLH = 28;
+        c.font = "400 " + workSize + "px " + SANS;
+        workLines = wrapLines(c, workText, maxWorkWidth);
+      }
+      if(workLines.length > 4){
+        workSize = 17.5; workLH = 25;
+        c.font = "400 " + workSize + "px " + SANS;
+        workLines = wrapLines(c, workText, maxWorkWidth);
+      }
+      if(workLines.length > 7){
+        workLines = workLines.slice(0, 7);
+        workLines[6] = workLines[6].replace(/.$/, "…");
+      }
+    }else{
+      workLines = ["—"]; workSize = 19; workLH = 28;
     }
     c.fillStyle = "rgba(242,237,227,0.92)";
+    c.font = "400 " + workSize + "px " + SANS;
     workLines.forEach(function(line, i){
       c.fillText(line, 118, y + 34 + i * workLH);
     });
 
     /* 관리 안내 */
-    var ny = y + 34 + workLines.length * workLH + 54;
+    var workGap = (workLines.length >= 5) ? 40 : 54;
+    var ny = y + 34 + (workLines.length - 1) * workLH + workLH + workGap;
     sectionHeading(c, "관리 및 보증 안내", 118, ny);
 
     var notice = ((d.notice && d.notice.length) ? d.notice : DEFAULT_NOTICE.split("\n")).slice(0, 5);
@@ -1531,9 +1650,8 @@
 
   /* 체크한 시공 서비스를 타이틀 아래 금색 배지로 그린다 */
   function drawServiceChips(c, d, centerY){
-    var list = d.services || [];
-    if(!list.length) return;
-    var labels = list.map(function(name){ return serviceLabel(name, d.ppf, true); });
+    var labels = d.chipLabels || [];
+    if(!labels.length) return;
     var padX = 19, gap = 10, chipH = 32, size = 15.5, maxW = W - 220;
     function fontFor(sz){ return "600 " + sz + "px " + SANS; }
     function measure(sz){
@@ -1812,6 +1930,7 @@
   }
 
   function init(){
+    applyWarrantySubLabels();
     /* 고객용 링크( ?v=... ) 로 열렸으면 고객 화면만 보여 준다 */
     if(/[?&]v=/.test(location.search)){
       var payload = readPayloadFromURL();
@@ -1823,9 +1942,11 @@
     $("#f-no").value = makeNumber();
     $("#f-date").value = todayISO();
     loadShop();
-    workEdited = false;
+    termTouched = false;
     syncServiceUI();
-    $("#f-work").value = autoWorkText();
+    syncTermFromServices(true);
+    $("#f-work").value = "";
+    syncWorkText();
     $("#f-notice").value = DEFAULT_NOTICE;
     syncItemCustom();
 
@@ -1837,12 +1958,20 @@
         n.addEventListener("change", render);
       });
 
-    $("#f-work").addEventListener("input", function(){ workEdited = true; });
+    /* 보증기간을 직접 고르면 termTouched = true → 체크 변경으로 덮어쓰지 않는다 */
+    $("#f-term").addEventListener("change", function(){ termTouched = true; });
+    $("#btn-term-auto").addEventListener("click", function(){
+      termTouched = false;
+      syncTermFromServices(true);
+      render();
+      showToast("체크한 항목의 보증기간으로 맞췄습니다");
+    });
 
     Array.prototype.forEach.call(document.querySelectorAll('input[name="f-svc"], input[name="f-ppf-tier"]'), function(el){
       el.addEventListener("change", function(){
         syncServiceUI();
-        if(!workEdited) $("#f-work").value = autoWorkText();
+        syncWorkText();
+        syncTermFromServices(false);
         render();
       });
     });
@@ -1905,9 +2034,10 @@
       $("#f-item-custom").value = "";
       setServices(["유리막코팅"], "3종");
       $("#f-date").value = todayISO();
-      $("#f-term").value = "36";
-      workEdited = false;
-      $("#f-work").value = autoWorkText();
+      termTouched = false;
+      syncTermFromServices(true);
+      $("#f-work").value = "";
+      syncWorkText();
       syncItemCustom();
       msgEdited = false;
       render();
@@ -1924,9 +2054,10 @@
       setServices(["유리막코팅"], "3종");
       $("#f-no").value = makeNumber();
       $("#f-date").value = todayISO();
-      $("#f-term").value = "36";
-      workEdited = false;
-      $("#f-work").value = autoWorkText();
+      termTouched = false;
+      syncTermFromServices(true);
+      $("#f-work").value = "";
+      syncWorkText();
       $("#f-notice").value = DEFAULT_NOTICE;
       msgEdited = false;
       syncItemCustom();
