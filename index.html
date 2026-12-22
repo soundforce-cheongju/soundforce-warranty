@@ -273,6 +273,7 @@
     box-shadow:0 20px 50px rgba(0,0,0,.5);
   }
   .cust-card img,.cust-card canvas{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .cust-card canvas.cust-print-hi{display:none}
   .cust-hint{margin:14px 6px 0;font-size:12.5px;color:var(--muted);text-align:center;line-height:1.6}
   .cust-hint b{color:var(--gold-l);font-weight:600}
   .cust-actions{
@@ -475,6 +476,8 @@
       border-radius:0 !important;box-shadow:none !important;
       page-break-inside:avoid;break-inside:avoid;
     }
+    body.customer-mode .cust-card .cust-print-hi{display:block !important}
+    body.customer-mode.has-print-hi .cust-card img{display:none !important}
   }
 </style>
 </head>
@@ -664,7 +667,7 @@
           <button class="ghost-btn" id="btn-notice-reset" type="button" style="margin-left:auto">기본 안내</button>
         </div>
         <textarea id="f-notice" rows="12" spellcheck="false"></textarea>
-        <div class="hint">한 줄에 한 항목씩. 번호 없이 짧게 쓴 줄은 소제목(예: <b>시공 후 주의사항</b>), <b>1.</b>처럼 번호를 붙인 줄은 항목으로 보증서에 모두 들어갑니다. 문자에는 앞 3개 항목이 들어갑니다.</div>
+        <div class="hint">한 줄에 한 항목씩. 번호 없이 짧게 쓴 줄은 소제목(예: <b>시공 후 주의사항</b>), <b>1.</b>처럼 번호를 붙인 줄은 항목으로 보증서에 모두 들어갑니다. 문자에는 간단히 요약해 보증서 링크와 함께 보내고, 관리 안내 전문은 보증서에 들어갑니다.</div>
       </div>
 
       <div class="field">
@@ -794,6 +797,8 @@
      시공 서비스 (체크박스) · PPF 종류
      ============================================================ */
   var SERVICES = ["유리막코팅", "가죽코팅", "유리발수", "PPF"];
+  /* 고객용 링크(v:4)의 짧은 서비스 코드: g=유리막코팅, l=가죽코팅, r=유리발수, p=PPF */
+  var SERVICE_CODES = { "유리막코팅": "g", "가죽코팅": "l", "유리발수": "r", "PPF": "p" };
   var PPF_TIERS = ["3종", "4종", "5종", "7종"];
   var SERVICE_TITLES = {
     "유리막코팅": ["유리막 코팅 보증서", "GLASS COATING WARRANTY CERTIFICATE"],
@@ -917,6 +922,13 @@
     return (list || []).map(function(name){ return workLineFor(name, g, ppf); }).join(" · ");
   }
 
+  /* 문자용 짧은 표기: "유리막코팅 si-14 (보증 1년)" — 금액은 합계 줄에만 적는다 */
+  function workLineShortFor(name, glass, ppf){
+    var base = serviceLabel(name, ppf);
+    var p = productNameFor(name, glass, ppf);
+    return base + (p ? " " + p : "") + " (" + warrantyLabelFor(name) + ")";
+  }
+
   /* 제품이 정해진 항목인지 (문자열이면 제품명, null 이면 제품 미정). 유리막코팅은 선택한 종류에 따라 달라진다. */
   function productNameFor(name, glass, ppf){
     var p = SERVICE_PRODUCT[name];
@@ -1021,6 +1033,13 @@
      새 형식("유리막코팅 si-14 (보증 1년 · 400,000원)") 모두 인식한다. */
   var AUTO_WORK_RE = /^(?:유리막코팅(?:\s+(?:si-14|그라픽스6))?|가죽코팅(?:\s+그라픽스 레더)?|유리발수(?:\s+(?:그라픽스 레인|위드지))?|PPF(?:\s*\d+종)?)\s*\(보증\s*(?:\d+년|\d+개월|별도 안내)(?:\s*·\s*[^)]+)?\)$/;
 
+  /* 시공 내용에서 사용자가 직접 적은 줄만 추린다 (자동 생성 줄은 제외) — v:4 링크의 du */
+  function customWorkLines(text){
+    return String(text || "").split(/\r?\n/).filter(function(line){
+      return line.trim() !== "" && !AUTO_WORK_RE.test(line.trim());
+    });
+  }
+
   /* 시공 내용 칸에서 자동 줄만 새걸로 바꾸고, 사용자가 직접 적은 줄은 아래에 그대로 남긴다 */
   function syncWorkText(){
     var el = $("#f-work");
@@ -1038,9 +1057,9 @@
     if(el.value !== out) el.value = out;
   }
 
-  /* 체크한 항목들의 보증기간 → 단일 보증기간 선택값 자동 결정 */
-  function autoTermValue(){
-    var list = checkedServices();
+  /* 체크한 항목들의 기본 보증기간: "12" · "6" · "mixed" · "tbd" · 없음(null) */
+  function autoTermForList(list){
+    list = list || [];
     if(!list.length) return null;
     var known = [], hasTbd = false;
     list.forEach(function(name){
@@ -1049,8 +1068,15 @@
       else hasTbd = true;
     });
     if(!hasTbd && known.length === 1) return String(known[0]);
-    if(hasTbd && known.length === 0) return "__tbd";
-    return "__mixed";
+    if(hasTbd && known.length === 0) return "tbd";
+    return "mixed";
+  }
+
+  /* 체크한 항목들의 보증기간 → 단일 보증기간 선택값 자동 결정 */
+  function autoTermValue(){
+    var v = autoTermForList(checkedServices());
+    if(v === null) return null;
+    return (v === "tbd") ? "__tbd" : (v === "mixed") ? "__mixed" : v;
   }
 
   function syncTermFromServices(force){
@@ -1215,7 +1241,8 @@
     var chipLabels = services.map(function(name){
       return docShowWarranty ? serviceWithWarranty(name, ppf) : serviceLabel(name, ppf);
     });
-    var serviceMsg = docShowWarranty ? serviceListText(services, ppf, glass)
+    var serviceMsg = docShowWarranty
+      ? services.map(function(name){ return workLineShortFor(name, glass, ppf); }).join(" · ")
       : services.map(function(name){ return serviceLabel(name, ppf); }).join(" · ");
     return {
       no:       ($("#f-no").value || "").trim(),
@@ -1249,7 +1276,9 @@
     showToast._t = setTimeout(function(){ toastEl.classList.remove("show"); }, 3000);
   }
 
-  /* ---------- 문자 본문 자동 생성 ---------- */
+  /* ---------- 문자 본문 자동 생성 ----------
+     통신사 LMS 한도(2,000바이트) 안에서 링크가 잘리지 않도록 간단히 요약한다.
+     관리 안내 전문은 보증서에 들어가고, 문자에는 링크로 대신한다. */
   function buildMessage(d){
     var s = d.shop;
     var lines = [];
@@ -1259,18 +1288,11 @@
     if(d.car)      lines.push("· 차종 : " + d.car);
     if(d.plate)    lines.push("· 차량번호 (차대번호) : " + d.plate);
     if(d.serviceMsg) lines.push("· 시공 항목 : " + d.serviceMsg);
-    if(d.product)  lines.push("· 시공 품목 : " + d.product);
     if(d.amount)   lines.push("· 시공 금액 : " + d.amount);
     lines.push("· 시공일 : " + d.date);
     if(d.expiry && d.expiry !== d.term) lines.push("· 보증기간 : " + d.term + " (" + d.expiry + " 까지)");
     else lines.push("· 보증기간 : " + d.term);
     if(d.no)       lines.push("· 보증서 번호 : " + d.no);
-    var nt = noticeSummaryLines((d.notice && d.notice.length) ? d.notice : DEFAULT_NOTICE.split("\n"), 3);
-    if(nt.length){
-      lines.push("");
-      lines.push("[관리 안내]");
-      nt.forEach(function(t){ lines.push(t); });
-    }
     var link = customerURL();
     if(link){
       lines.push("");
@@ -1289,8 +1311,10 @@
      - 보증서 정보를 UTF-8 → Base64url 로 압축해 주소에 담는다
      - 기본값(관리 안내 5줄, 매장 기본정보)은 보내지 않아 링크를 짧게 유지
      ============================================================ */
-  var custImgURL = "";
+  var custPreviewURL = "";        // 고객 화면 미리보기용 (가벼운 JPEG Blob URL)
   var custFileName = "";
+  var CUST_PREVIEW_SCALE = 1;          // 1240 x 1754 — 휴대폰 화면에서 충분히 선명하고 용량은 1/20 이하
+  var CUST_PREVIEW_QUALITY = 0.92;
 
   function b64urlFromText(str){
     var bytes = new TextEncoder().encode(String(str));
@@ -1299,13 +1323,26 @@
     return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
-  function textFromB64url(s){
-    var v = String(s || "").replace(/-/g, "+").replace(/_/g, "/");
+  function b64ToText(v){
     while(v.length % 4 !== 0) v += "=";
     var bin = atob(v);
     var bytes = new Uint8Array(bin.length);
     for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return new TextDecoder("utf-8").decode(bytes);
+  }
+
+  /* URL-safe Base64 문자열을 UTF-8 텍스트로 되돌린다.
+     문자 앱이 링크 끝에 문장부호를 붙이거나 공백·줄바꿈을 넣어도 최대한 열리도록 정리한다. */
+  function textFromB64url(s){
+    var base = String(s || "").trim()
+      .replace(/-/g, "+").replace(/_/g, "/")      // URL-safe → 표준 Base64
+      .replace(/[^A-Za-z0-9+/=]+$/g, "");            // 끝에 붙은 '.', ',', ')', ']' 등 제거
+    var withPlus = base.replace(/\s+/g, "+");        // '+' 가 공백으로 바뀌어 온 경우 복원
+    try{ return b64ToText(withPlus); }
+    catch(e){
+      // 줄바꿈·공백이 토막 안에 끼어든 경우: 공백을 지우고 한 번 더 시도
+      return b64ToText(base.replace(/\s+/g, ""));
+    }
   }
 
   function normNotice(s){
@@ -1342,22 +1379,37 @@
     };
   }
 
-  /* 짧은 키로 묶고, 기본값과 같은 항목은 빼기 */
+  /* v:4 — 링크가 길어져 문자가 잘리던 문제를 막기 위해
+     시공 품목(pr)·금액(am)·자동 시공내용(de)은 담지 않고 서비스 코드(s)·유리막 종류(c)·PPF 종류(t)만 담는다.
+     고객 화면은 이 코드로 SERVICE_PRODUCT / SERVICE_PRICE / SERVICE_WARRANTY 에서 똑같이 다시 계산한다.
+     기본값과 같으면 빼고, 사용자가 직접 적은 시공내용 줄(du)만 따로 담는다. */
   function buildPayload(src){
-    var o = { v: 3 };    // v:3 부터 유리막 종류(ct)와 시공 금액(am)이 들어간다
+    var o = { v: 4 };
     if(src.no)      o.no = src.no;
     if(src.name)    o.nm = src.name;
     if(src.car)     o.car = src.car;
     if(src.plate)   o.pl = src.plate;
-    if(src.product) o.pr = src.product;
+
     var svc = src.services || [];
-    if(!(svc.length === 1 && svc[0] === "유리막코팅")) o.sv = svc;   // 기본(유리막코팅만)은 생략 → 예전 링크와 같은 모양
-    if(src.ppf && svc.indexOf("PPF") >= 0) o.pt = src.ppf;
-    if(svc.indexOf("유리막코팅") >= 0 && GLASS_TYPES.indexOf(src.glass) >= 0) o.ct = src.glass;
-    if(src.amount)  o.am = src.amount;
-    if(src.date)    o.dt = src.date;
-    if(src.months)  o.yr = src.months;
-    if(src.details) o.de = src.details;
+    var codes = svc.map(function(name){ return SERVICE_CODES[name] || ""; }).join("");
+    if(codes !== "g") o.s = codes;            // 기본(유리막코팅만)은 생략, 서비스 없음은 "" 로 담는다
+    if(svc.indexOf("유리막코팅") >= 0){
+      var gi = GLASS_TYPES.indexOf(src.glass);
+      if(gi > 0) o.c = gi;                     // si-14(0) 는 기본값이라 생략 → 그라픽스6(1)
+    }
+    if(svc.indexOf("PPF") >= 0){
+      var tier = parseInt(src.ppf, 10);
+      if(tier > 0) o.t = tier;                 // 3 / 4 / 5 / 7
+    }
+
+    var du = customWorkLines(src.details);
+    if(du.length) o.du = du.join("\n");
+
+    if(src.date) o.dt = src.date;
+    var termVal = String(src.months || "");
+    var autoTerm = autoTermForList(svc) || "12";
+    if(termVal && termVal !== autoTerm) o.yr = src.months;   // 기본 보증기간과 같으면 생략
+
     if(normNotice(src.notes) !== DEFAULT_NOTICE_NORM) o.nt = src.notes;
     if(src.stamp === false) o.st = 0;
     if(src.shopName  && src.shopName  !== SHOP_DEFAULT.name) o.sn = src.shopName;
@@ -1375,15 +1427,29 @@
     return customerURLFor(sourceFromForm());
   }
 
+  /* 링크의 v 토막을 JSON 으로 읽는다. 끝 문장부호·따옴표를 떼고, 공백은 '+' 로 되돌리는 경우와
+     지우는 경우(줄바꿈이 토막 사이에 끼어든 경우) 둘 다 시도한다. */
+  function payloadFromToken(raw){
+    var base = String(raw || "").trim()
+      .replace(/-/g, "+").replace(/_/g, "/")      // URL-safe → 표준 Base64
+      .replace(/[^A-Za-z0-9+/=]+$/g, "");            // 끝에 붙은 '.', ',', ')', ']' 등 제거
+    var tries = [base.replace(/\s+/g, "+"), base.replace(/\s+/g, "")];
+    for(var i = 0; i < tries.length; i++){
+      try{
+        var o = JSON.parse(b64ToText(tries[i]));
+        if(o && typeof o === "object" && !Array.isArray(o)) return o;
+      }catch(e){}
+    }
+    return null;
+  }
+
   function readPayloadFromURL(){
     var m = /[?&]v=([^&#]*)/.exec(location.search);
     if(!m) return null;
-    try{
-      var raw = decodeURIComponent(m[1]);
-      var o = JSON.parse(textFromB64url(raw));
-      if(!o || typeof o !== "object") return null;
-      return o;
-    }catch(e){ return null; }
+    var raw = m[1];
+    try{ raw = decodeURIComponent(raw); }
+    catch(e){ raw = raw.replace(/%/g, ""); }      // 잘못된 % 인코딩이어도 멈추지 않는다
+    return payloadFromToken(raw);
   }
 
   function termSelectValue(){
@@ -1414,8 +1480,11 @@
     sel.value = want;
   }
 
-  /* 링크의 정보를 (숭은) 입력값에 그대로 채운다 — 그리는 방식은 관리자 화면과 같게 유지 */
+  /* 링크의 정보를 (숭은) 입력값에 그대로 채운다 — 그리는 방식은 관리자 화면과 같게 유지
+     - v:4: 짧은 코드(s·c·t)만 읽고 품목·금액·자동 시공내용은 다시 계산한다
+     - v:1~v:3: 링크에 담긴 pr·am·de·sv·ct·pt 를 그대로 쓴다 (하위호환) */
   function applyPayload(o){
+    var isV4 = (typeof o.v === "number" && o.v >= 4);
     docShowWarranty = (typeof o.v === "number" && o.v >= 2);   // v:2 부터 항목별 보증기간이 들어간 링크
     $("#f-no").value       = o.no || "";
     $("#f-customer").value = o.nm || "";
@@ -1423,16 +1492,45 @@
     $("#f-car").value      = o.car || "";
     $("#f-plate").value    = o.pl || "";
 
+    /* 시공 서비스 · 유리막 종류 · PPF 종류
+       - v:4 는 s(코드 문자열) · c(유리막 종류 번호) · t(PPF 종수) 로 담겨 온다
+       - 예전 링크에는 sv/ct/pt 가 없으므로 유리막코팅 · si-14 · 3종으로 본다 */
+    var svc = null, gtype = null, ptier = null;
+    if(isV4){
+      var codeStr = (typeof o.s === "string") ? o.s : "g";
+      svc = SERVICES.filter(function(name){ return codeStr.indexOf(SERVICE_CODES[name]) >= 0; });
+      var gi = parseInt(o.c, 10);
+      gtype = (gi > 0 && GLASS_TYPES[gi]) ? GLASS_TYPES[gi] : GLASS_TYPE_DEFAULT;
+      var ti = parseInt(o.t, 10);
+      ptier = (ti > 0 && PPF_TIERS.indexOf(ti + "종") >= 0) ? (ti + "종") : "3종";
+    }else{
+      if(Array.isArray(o.sv)){
+        svc = SERVICES.filter(function(name){ return o.sv.indexOf(name) >= 0; });
+      }
+      if(!svc) svc = ["유리막코팅"];
+      gtype = (GLASS_TYPES.indexOf(o.ct) >= 0) ? o.ct : GLASS_TYPE_DEFAULT;
+      ptier = (PPF_TIERS.indexOf(o.pt) >= 0) ? o.pt : "3종";
+    }
+
     /* 시공 품목: 링크에 저장된 값(예전 링크의 직접 입력 코팅제 포함)을 그대로 표시한다.
-       값이 없으면 체크된 서비스와 SERVICE_PRODUCT 로 자동 계산된다. */
-    storedProduct = (o.pr != null) ? String(o.pr).trim() : "";
-    /* 시공 금액: v:3 링크에 저장된 발급 당시 금액. 예전 링크에는 없으므로 "" → 금액 행을 그리지 않는다 */
-    storedAmount = (o.am != null) ? String(o.am).trim() : "";
+       v:4 는 담지 않으므로 체크된 서비스와 SERVICE_PRODUCT 로 자동 계산된다. */
+    storedProduct = isV4 ? "" : ((o.pr != null) ? String(o.pr).trim() : "");
+    /* 시공 금액: v:3 링크에 저장된 발급 당시 금액. 예전 링크에는 없으므로 "" → 금액 행을 그리지 않는다.
+       v:4 는 null → 체크된 서비스로 자동 계산한다. */
+    storedAmount = isV4 ? null : ((o.am != null) ? String(o.am).trim() : "");
 
     $("#f-date").value = o.dt || todayISO();
     if(o.yr === "mixed" || o.yr === "__mixed") setTermSelect("__mixed");
     else if(o.yr === "tbd" || o.yr === "__tbd") setTermSelect("__tbd");
-    else setTermSelect(parseInt(o.yr, 10) || 36);
+    else if(o.yr != null && o.yr !== "" && !isNaN(parseInt(o.yr, 10))) setTermSelect(parseInt(o.yr, 10));
+    else if(isV4){
+      /* v:4 에서 yr 이 없으면 체크된 서비스의 기본 보증기간을 쓴다 */
+      var at = autoTermForList(svc) || "12";
+      if(at === "mixed") setTermSelect("__mixed");
+      else if(at === "tbd") setTermSelect("__tbd");
+      else setTermSelect(parseInt(at, 10) || 12);
+    }
+    else setTermSelect(36);   // 예전 링크(yr 없음)는 3년으로 표시
 
     $("#f-notice").value = (o.nt != null) ? o.nt : DEFAULT_NOTICE;
     $("#f-stamp").checked = (o.st === 0) ? false : true;
@@ -1441,25 +1539,23 @@
     $("#f-tel").value  = o.sp || SHOP_DEFAULT.tel;
     $("#f-addr").value = o.sa || SHOP_DEFAULT.addr;
 
-    /* 시공 서비스 · PPF 종류 (예전 링크에는 sv/pt 가 없으므로 유리막코팅으로 본다) */
-    var svc = null;
-    if(Array.isArray(o.sv)){
-      svc = SERVICES.filter(function(name){ return o.sv.indexOf(name) >= 0; });
-    }
-    if(!svc) svc = ["유리막코팅"];
     SERVICES.forEach(function(name){
       var el = document.querySelector('input[name="f-svc"][value="' + name + '"]');
       if(el) el.checked = svc.indexOf(name) >= 0;
     });
-    var tier = (PPF_TIERS.indexOf(o.pt) >= 0) ? o.pt : "3종";
-    var tr = document.querySelector('input[name="f-ppf-tier"][value="' + tier + '"]');
+    var tr = document.querySelector('input[name="f-ppf-tier"][value="' + ptier + '"]');
     if(tr) tr.checked = true;
-    /* 유리막 종류 (예전 링크에는 ct 없음 → 기본 si-14) */
-    var gtype = (GLASS_TYPES.indexOf(o.ct) >= 0) ? o.ct : GLASS_TYPE_DEFAULT;
     var gr = document.querySelector('input[name="f-glass-type"][value="' + gtype + '"]');
     if(gr) gr.checked = true;
     syncServiceUI();
-    $("#f-work").value = (o.de != null) ? o.de : buildAutoWorkLines();
+
+    if(isV4){
+      var autoWork = buildAutoWorkLines();
+      var du = (o.du != null) ? String(o.du).replace(/\r/g, "").trim() : "";
+      $("#f-work").value = du ? (autoWork ? (autoWork + "\n" + du) : du) : autoWork;
+    }else{
+      $("#f-work").value = (o.de != null) ? o.de : buildAutoWorkLines();
+    }
   }
 
   function copyText(txt, okMsg){
@@ -2054,19 +2150,36 @@
     });
     applyPayload(o);
 
+    var paintSeq = 0;
     var paint = function(){
+      var seq = ++paintSeq;
       var d = getData();
       try{
         var out = document.createElement("canvas");
-        draw(out, EXPORT_SCALE, d);                 // 2480 x 3508 (300dpi)
-        custImgURL = out.toDataURL("image/png");
+        draw(out, CUST_PREVIEW_SCALE, d);           // 1240 x 1754 가벼운 미리보기
         var img = $("#cust-img");
         if(img && img.tagName === "IMG"){
-          img.src = custImgURL;
           img.alt = d.shop.name + " " + certTitle(d);
         }
+        var applyPreview = function(src){
+          if(seq !== paintSeq) return;              // 그사이 더 새 그림이 만들어졌으면 버린다
+          var url = (typeof src === "string") ? src : URL.createObjectURL(src);
+          if(custPreviewURL && custPreviewURL.indexOf("blob:") === 0){
+            try{ URL.revokeObjectURL(custPreviewURL); }catch(e){}
+          }
+          custPreviewURL = url;
+          if(img && img.tagName === "IMG") img.src = url;
+        };
+        if(out.toBlob){
+          out.toBlob(function(blob){
+            if(blob) applyPreview(blob);
+            else applyPreview(out.toDataURL("image/jpeg", CUST_PREVIEW_QUALITY));
+          }, "image/jpeg", CUST_PREVIEW_QUALITY);
+        }else{
+          applyPreview(out.toDataURL("image/jpeg", CUST_PREVIEW_QUALITY));
+        }
       }catch(e){
-        // data URL 을 못 만들면 캔버스를 그대로 보여 준다
+        // 미리보기를 못 만들면 캔버스를 그대로 보여 준다
         var cv = document.createElement("canvas");
         draw(cv, 1, d);
         cv.setAttribute("role", "img");
@@ -2086,29 +2199,47 @@
       showToast("인쇄 창에서 'PDF로 저장'을 고를 수 있어요");
       setTimeout(function(){ window.print(); }, 240);
     });
+
+    /* 인쇄·PDF 는 고화질(300dpi) 캔버스로 — 화면 미리보기에는 가벼운 JPEG 만 쓴다 */
+    window.addEventListener("beforeprint", function(){
+      try{
+        var box = document.querySelector(".cust-card");
+        var img = $("#cust-img");
+        if(!box || !img || img.tagName !== "IMG") return;
+        var hi = box.querySelector("canvas.cust-print-hi");
+        if(!hi){
+          hi = document.createElement("canvas");
+          hi.className = "cust-print-hi";
+          hi.setAttribute("role", "img");
+          box.appendChild(hi);
+        }
+        hi.setAttribute("aria-label", img.alt || certTitle(getData()));
+        draw(hi, EXPORT_SCALE, getData());          // 2480 x 3508 (300dpi)
+        document.body.classList.add("has-print-hi");
+      }catch(e){}
+    });
+    window.addEventListener("afterprint", function(){
+      document.body.classList.remove("has-print-hi");
+      var hi = document.querySelector(".cust-card canvas.cust-print-hi");
+      if(hi && hi.parentNode) hi.parentNode.removeChild(hi);
+    });
   }
 
   function initCustomerError(){
     document.body.classList.add("customer-mode", "customer-invalid");
   }
 
+  /* 저장 버튼을 눌렀을 때만 고화질 PNG(2480 x 3508 · 300dpi)를 만든다 */
   function saveCustomerImage(){
-    if(!custImgURL){
-      showToast("이미지를 준비하고 있어요. 잠시 후 다시 눌러 주세요");
-      return;
-    }
-    try{
-      var a = document.createElement("a");
-      a.href = custImgURL;
-      a.download = custFileName || "전자 보증서.png";
-      a.rel = "noopener";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function(){ if(a.parentNode) a.parentNode.removeChild(a); }, 4000);
+    var d = getData();
+    var name = custFileName || certificateFileName(d);
+    makePNGBlob(d).then(function(blob){
+      if(!blob){ showToast("이미지를 만들지 못했습니다"); return; }
+      downloadBlob(blob, name);
       showToast("이미지가 저장됩니다 · 안 되면 이미지를 길게 눌러 '사진 앱에 저장'을 선택하세요");
-    }catch(e){
+    }).catch(function(){
       showToast("이미지를 길게 눌러 '사진 앱에 저장'을 선택하세요");
-    }
+    });
   }
 
   /* ============================================================
