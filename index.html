@@ -393,6 +393,15 @@
   }
   .ppf-pill input:focus-visible + span{box-shadow:0 0 0 3px rgba(201,168,106,.3)}
   .ppf-pill:active span{transform:translateY(1px)}
+  /* 유리막 종류 (si-14 / 그라픽스6) · 가격이 함께 보이는 2열 선택 */
+  .ppf-pills.two{grid-template-columns:repeat(2,1fr)}
+  .ppf-pill.price span{flex-direction:column;gap:1px;min-height:52px;padding:6px 4px}
+  .ppf-pill.price span b{font-size:15px;font-weight:700;line-height:1.2;letter-spacing:.02em}
+  .ppf-pill.price span em{
+    font-style:normal;font-size:11px;font-weight:600;letter-spacing:.01em;
+    color:var(--gold);opacity:.9;
+  }
+  .ppf-pill.price input:checked + span em{color:rgba(23,19,8,.82);opacity:1}
   /* ---------- 시공 품목 / 코팅제 자동 표시 ---------- */
   .field .lab .auto-tag{
     display:inline-block;margin-left:7px;padding:2px 7px;border-radius:999px;
@@ -414,7 +423,20 @@
     letter-spacing:.02em;white-space:nowrap;
   }
   .prod-row .prod.tbd{color:var(--muted-2);font-weight:600}
+  .prod-row .price{
+    flex:0 0 auto;margin-left:8px;min-width:78px;text-align:right;
+    color:var(--ivory);font-weight:600;font-size:13.5px;letter-spacing:.01em;white-space:nowrap;
+  }
+  .prod-row .price.tbd{color:var(--muted-2);font-weight:600}
   .prod-row.is-tbd .svc{color:var(--muted)}
+  .prod-row.total-row{
+    margin-top:2px;border-top:1px dashed rgba(201,168,106,.42);
+  }
+  .prod-row.total-row .svc{color:var(--gold);font-weight:700;letter-spacing:.04em}
+  .prod-row.total-row .prod{
+    margin-left:auto;color:var(--gold-l);font-size:14.5px;font-weight:700;
+    white-space:normal;text-align:right;
+  }
   .prod-empty{padding:11px 0;font-size:13px;color:var(--muted-2);line-height:1.45}
   .prod-summary{
     display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;
@@ -543,23 +565,34 @@
           <label class="svc-chip">
             <input type="checkbox" id="svc-glass" name="f-svc" value="유리막코팅" checked>
             <span class="box" aria-hidden="true"></span>
-            <span class="txt-wrap"><span class="txt">유리막코팅</span><span class="sub" data-warranty-for="유리막코팅">보증 1년</span></span>
+            <span class="txt-wrap"><span class="txt">유리막코팅</span><span class="sub" data-warranty-for="유리막코팅">보증 1년 · 40~80만</span></span>
           </label>
           <label class="svc-chip">
             <input type="checkbox" id="svc-leather" name="f-svc" value="가죽코팅">
             <span class="box" aria-hidden="true"></span>
-            <span class="txt-wrap"><span class="txt">가죽코팅</span><span class="sub" data-warranty-for="가죽코팅">보증 6개월</span></span>
+            <span class="txt-wrap"><span class="txt">가죽코팅</span><span class="sub" data-warranty-for="가죽코팅">보증 6개월 · 25만</span></span>
           </label>
           <label class="svc-chip">
             <input type="checkbox" id="svc-rain" name="f-svc" value="유리발수">
             <span class="box" aria-hidden="true"></span>
-            <span class="txt-wrap"><span class="txt">유리발수</span><span class="sub" data-warranty-for="유리발수">보증 6개월</span></span>
+            <span class="txt-wrap"><span class="txt">유리발수</span><span class="sub" data-warranty-for="유리발수">보증 6개월 · 25만</span></span>
           </label>
           <label class="svc-chip">
             <input type="checkbox" id="svc-ppf" name="f-svc" value="PPF">
             <span class="box" aria-hidden="true"></span>
-            <span class="txt-wrap"><span class="txt">PPF</span><span class="sub" data-warranty-for="PPF">보증 1년</span></span>
+            <span class="txt-wrap"><span class="txt">PPF</span><span class="sub" data-warranty-for="PPF">보증 1년 · 금액 미정</span></span>
           </label>
+        </div>
+        <div class="ppf-panel" id="glass-panel">
+          <div class="ppf-inner">
+            <div class="ppf-box">
+              <div class="ppf-label">유리막 종류 <small>한 가지를 선택하세요</small></div>
+              <div class="ppf-pills two" role="radiogroup" aria-label="유리막 종류">
+                <label class="ppf-pill price"><input type="radio" name="f-glass-type" value="si-14" checked><span><b>si-14</b><em>400,000원</em></span></label>
+                <label class="ppf-pill price"><input type="radio" name="f-glass-type" value="그라픽스6"><span><b>그라픽스6</b><em>800,000원</em></span></label>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="ppf-panel" id="ppf-panel">
           <div class="ppf-inner">
@@ -574,14 +607,14 @@
             </div>
           </div>
         </div>
-        <div class="hint">시공한 항목을 모두 체크하세요. 체크한 항목과 보증기간이 보증서 제목·시공 항목·<b>시공 내용</b>에 들어갑니다.</div>
+        <div class="hint">시공한 항목을 모두 체크하세요. 체크한 항목과 보증기간·금액이 보증서 제목·시공 항목·<b>시공 내용</b>에 들어갑니다.</div>
       </div>
 
       <div class="field" id="field-product">
         <div class="lab">시공 품목 / 코팅제<span class="auto-tag">자동 표시</span></div>
         <div class="prod-box" id="f-product-list" role="status" aria-live="polite" aria-label="시공 서비스에 따른 코팅제 자동 표시"></div>
         <div class="prod-summary"><span class="k">보증서·문자 표시</span><span class="v" id="f-product-summary">—</span></div>
-        <div class="hint">시공 서비스를 체크하면 제품이 자동으로 표시됩니다. 제품이 정해지지 않은 항목은 <b>미정</b>으로 표시되고, 보증서에는 서비스 이름만 들어갑니다.</div>
+        <div class="hint">시공 서비스를 체크하면 제품과 금액이 자동으로 표시됩니다. 금액이 정해지지 않은 항목은 <b>금액 미정</b>으로 표시되고, 합계에는 <b>별도</b>로 적힙니다.</div>
       </div>
 
       <div class="field">
@@ -755,6 +788,7 @@
   var termTouched = false;        // 사용자가 보증기간을 직접 고른 경우 true (체크 변경으로 덮어쓰지 않음)
   var docShowWarranty = true;     // 예전 링크(항목별 보증기간이 없던 보증서)는 배지에 보증기간을 붙이지 않는다
   var storedProduct = "";         // ?v= 링크에 저장된 시공 품목 (이미 발급된 보증서·예전 링크는 그대로 표시)
+  var storedAmount = null;        // ?v= 링크에 저장된 시공 금액 (null: 관리 화면에서 계산, "": 금액 없는 예전 링크)
 
   /* ============================================================
      시공 서비스 (체크박스) · PPF 종류
@@ -778,15 +812,34 @@
     "유리발수": 6,        // 보증 6개월
     "PPF": 12             // 보증 1년 (3종·4종·5종·7종 공통)
   };
+  /* 유리막코팅 세부 종류 (유리막 패널의 두 선택지) */
+  var GLASS_TYPES = ["si-14", "그라픽스6"];
+  var GLASS_TYPE_DEFAULT = "si-14";
+
   /* 항목별 시공 품목 / 코팅제 (시공 서비스를 체크하면 자동으로 표시된다).
      - 제품이 정해지면 아래 값만 바꾸면 관리 화면·보증서·문자·링크에 모두 반영된다.
-     - null 은 "미정": 관리 화면에는 "미정"으로 보이고, 보증서·문자에는 서비스 이름만 표시된다. */
+     - 유리막코팅은 선택한 유리막 종류(si-14 / 그라픽스6)에 따라 이름이 달라진다.
+     - null 은 "제품 미정": 관리 화면에는 "제품 미정"으로 보이고, 보증서·문자에는 서비스 이름만 표시된다. */
   var SERVICE_PRODUCT = {
-    "유리막코팅": "si-14",
-    "유리발수": "위드지",
-    "가죽코팅": null,      // 미정
-    "PPF": null           // 미정
+    "유리막코팅": { "si-14": "si-14", "그라픽스6": "그라픽스6" },
+    "가죽코팅": "그라픽스 레더",
+    "유리발수": "그라픽스 레인",
+    "PPF": null            // 제품 미정
   };
+  /* 항목별 시공 금액 (원). null 은 "금액 미정"으로 표시되고 합계에서는 별도로 안내한다.
+     - 유리막코팅은 유리막 종류별, PPF 는 종수별 금액이다.
+     - PPF 금액은 종류별로 확정되면 null 대신 숫자를 넣으면 전체에 반영된다. */
+  var SERVICE_PRICE = {
+    "유리막코팅": { "si-14": 400000, "그라픽스6": 800000 },
+    "가죽코팅": 250000,
+    "유리발수": 250000,
+    "PPF": { "3종": null, "4종": null, "5종": null, "7종": null }
+  };
+
+  function glassType(){
+    var el = document.querySelector('input[name="f-glass-type"]:checked');
+    return (el && GLASS_TYPES.indexOf(el.value) >= 0) ? el.value : GLASS_TYPE_DEFAULT;
+  }
 
   function checkedServices(){
     var out = [];
@@ -822,32 +875,114 @@
     return serviceLabel(name, ppf) + " (" + warrantyLabelFor(name) + ")";
   }
 
-  function serviceListText(list, ppf){
-    return (list || []).map(function(name){ return serviceWithWarranty(name, ppf); }).join(" · ");
+  function wonFormat(n){
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "원";
   }
 
-  /* 제품이 정해진 항목인지 (문자열이면 제품명, null 이면 미정) */
-  function productNameFor(name){
+  function shortWon(n){
+    var man = Math.round((n / 10000) * 10) / 10;
+    return String(man).replace(/\.0$/, "") + "만";
+  }
+
+  /* 체크카드에 보여 줄 짧은 금액 힌트: 400,000 → "40만", 400,000·800,000 → "40~80만", 미정 → "금액 미정" */
+  function priceHintFor(name){
+    var p = SERVICE_PRICE[name];
+    if(typeof p === "number" && p > 0) return shortWon(p);
+    if(p && typeof p === "object"){
+      var vals = Object.keys(p).map(function(k){ return p[k]; }).filter(function(v){ return typeof v === "number" && v > 0; });
+      if(!vals.length) return "금액 미정";
+      var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+      return (mn === mx) ? shortWon(mn) : (shortWon(mn).replace(/만$/, "") + "~" + shortWon(mx));
+    }
+    return "금액 미정";
+  }
+
+  /* 체크카드 보조문구: "보증 1년 · 40~80만" */
+  function serviceSubLabel(name){
+    return warrantyLabelFor(name) + " · " + priceHintFor(name);
+  }
+
+  /* 체크한 항목의 문자용 표기: 유리막 종류·제품명·보증기간·금액을 한 줄로 "유리막코팅 si-14 (보증 1년 · 400,000원)" */
+  function workLineFor(name, glass, ppf){
+    var base = serviceLabel(name, ppf);
+    var p = productNameFor(name, glass, ppf);
+    var head = base + (p ? " " + p : "");
+    var pv = priceValueFor(name, glass, ppf);
+    var priceTxt = (pv != null) ? wonFormat(pv) : "금액 별도 안내";
+    return head + " (" + warrantyLabelFor(name) + " · " + priceTxt + ")";
+  }
+
+  function serviceListText(list, ppf, glass){
+    var g = glass || glassType();
+    return (list || []).map(function(name){ return workLineFor(name, g, ppf); }).join(" · ");
+  }
+
+  /* 제품이 정해진 항목인지 (문자열이면 제품명, null 이면 제품 미정). 유리막코팅은 선택한 종류에 따라 달라진다. */
+  function productNameFor(name, glass, ppf){
     var p = SERVICE_PRODUCT[name];
+    if(p && typeof p === "object"){
+      var key = glass || glassType();
+      var v = p[key];
+      return (typeof v === "string" && v.trim()) ? v.trim() : null;
+    }
     return (typeof p === "string" && p.trim()) ? p.trim() : null;
   }
 
-  /* 보증서·문자 표시용: "유리막코팅 (si-14)" · "가죽코팅" (미정은 서비스 이름만) */
-  function serviceProductLabel(name, ppf){
+  /* 항목 금액(원). 정해지지 않았으면 null */
+  function priceValueFor(name, glass, ppf){
+    var p = SERVICE_PRICE[name];
+    if(typeof p === "number") return (p > 0) ? p : null;
+    if(p && typeof p === "object"){
+      var key = (name === "유리막코팅") ? (glass || glassType()) : (ppf || ppfTier());
+      var v = p[key];
+      return (typeof v === "number" && v > 0) ? v : null;
+    }
+    return null;
+  }
+
+  /* 항목 금액 표기: 숫자면 "400,000원", 미정이면 "금액 미정" */
+  function priceTextFor(name, glass, ppf){
+    var v = priceValueFor(name, glass, ppf);
+    return (v != null) ? wonFormat(v) : "금액 미정";
+  }
+
+  /* 체크한 항목 합계 표기
+     - 모두 금액이 있으면 "900,000원"
+     - 확정 금액 + 미정 항목(PPF)이 섞이면 "900,000원 + PPF 별도"
+     - 미정 항목만 있으면 "별도 안내 (미정)" */
+  function amountSummaryText(list, glass, ppf){
+    list = list || [];
+    if(!list.length) return "";
+    var g = glass || glassType();
+    var total = 0, tbd = [];
+    list.forEach(function(name){
+      var v = priceValueFor(name, g, ppf);
+      if(v == null) tbd.push(name === "PPF" ? "PPF" : serviceLabel(name, ppf));
+      else total += v;
+    });
+    if(!tbd.length) return wonFormat(total);
+    if(total > 0) return wonFormat(total) + " + " + tbd.join("·") + " 별도";
+    return "별도 안내 (미정)";
+  }
+
+  /* 보증서·문자 표시용: "유리막코팅 (si-14)" · "가죽코팅 (그라픽스 레더)" · "PPF 5종" (제품 미정은 서비스 이름만) */
+  function serviceProductLabel(name, ppf, glass){
     var base = serviceLabel(name, ppf);
-    var p = productNameFor(name);
+    var p = productNameFor(name, glass, ppf);
     return p ? (base + " (" + p + ")") : base;
   }
 
-  /* 체크한 항목의 시공 품목 목록: "유리막코팅 (si-14) · 가죽코팅 · 유리발수 (위드지) · PPF 5종" */
-  function productListText(list, ppf){
-    return (list || []).map(function(name){ return serviceProductLabel(name, ppf); }).join(" · ");
+  /* 체크한 항목의 시공 품목 목록: "유리막코팅 (si-14) · 가죽코팅 (그라픽스 레더) · 유리발수 (그라픽스 레인) · PPF 5종" */
+  function productListText(list, ppf, glass){
+    var g = glass || glassType();
+    return (list || []).map(function(name){ return serviceProductLabel(name, ppf, g); }).join(" · ");
   }
 
-  /* 관리 화면 자동 표시줄: "유리막코팅: si-14 · 가죽코팅: 미정 · ..." */
-  function productAdminText(list, ppf){
+  /* 관리 화면 자동 표시줄: "유리막코팅: si-14 · 400,000원 · 가죽코팅: 그라픽스 레더 · 250,000원 · ..." */
+  function productAdminText(list, ppf, glass){
+    var g = glass || glassType();
     return (list || []).map(function(name){
-      return serviceLabel(name, ppf) + ": " + (productNameFor(name) || "미정");
+      return serviceLabel(name, ppf) + ": " + (productNameFor(name, g, ppf) || "제품 미정") + " · " + priceTextFor(name, g, ppf);
     }).join(" · ");
   }
 
@@ -873,15 +1008,18 @@
     return "위와 같이 시공 및 보증 내용을 확인합니다.";
   }
 
-  /* 체크한 항목 → 시공 내용 칸에 자동으로 들어가는 줄들 */
+  /* 체크한 항목 → 시공 내용 칸에 자동으로 들어가는 줄들
+     예: "유리막코팅 si-14 (보증 1년 · 400,000원)" / "PPF 5종 (보증 1년 · 금액 별도 안내)" */
   function buildAutoWorkLines(){
     var list = checkedServices();
     var ppf = ppfTier();
-    return list.map(function(name){ return serviceWithWarranty(name, ppf); }).join("\n");
+    var glass = glassType();
+    return list.map(function(name){ return workLineFor(name, glass, ppf); }).join("\n");
   }
 
-  /* 이전에 자동으로 넣은 줄(예: "유리막코팅 (보증 1년)")인지 판별 */
-  var AUTO_WORK_RE = /^(?:유리막코팅|가죽코팅|유리발수|PPF(?:\s*\d+종)?)\s*\(보증 [^)]+\)$/;
+  /* 이전에 자동으로 넣은 줄인지 판별: 금액 없는 예전 형식("유리막코팅 (보증 1년)", "유리발수 (위드지) (보증 6개월)")과
+     새 형식("유리막코팅 si-14 (보증 1년 · 400,000원)") 모두 인식한다. */
+  var AUTO_WORK_RE = /^(?:유리막코팅(?:\s+(?:si-14|그라픽스6))?|가죽코팅(?:\s+그라픽스 레더)?|유리발수(?:\s+(?:그라픽스 레인|위드지))?|PPF(?:\s*\d+종)?)\s*\(보증\s*(?:\d+년|\d+개월|별도 안내)(?:\s*·\s*[^)]+)?\)$/;
 
   /* 시공 내용 칸에서 자동 줄만 새걸로 바꾸고, 사용자가 직접 적은 줄은 아래에 그대로 남긴다 */
   function syncWorkText(){
@@ -924,7 +1062,7 @@
 
   function applyWarrantySubLabels(){
     Array.prototype.forEach.call(document.querySelectorAll("[data-warranty-for]"), function(el){
-      el.textContent = warrantyLabelFor(el.getAttribute("data-warranty-for"));
+      el.textContent = serviceSubLabel(el.getAttribute("data-warranty-for"));
     });
   }
 
@@ -1067,14 +1205,17 @@
     var iso = $("#f-date").value || todayISO();
     var services = checkedServices();
     var ppf = ppfTier();
-    /* 시공 품목 / 코팅제는 체크한 서비스로 자동 계산. 링크(?v=)에 저장된 값이 있으면 그것을 우선한다. */
-    var product = storedProduct || productListText(services, ppf);
+    var glass = glassType();
+    /* 시공 품목 / 금액은 체크한 서비스로 자동 계산. 링크(?v=)에 저장된 값이 있으면 그것을 우선한다.
+       예전 링크(금액 정보 없음)는 storedAmount 가 "" 이라 금액 행을 그리지 않는다. */
+    var product = storedProduct || productListText(services, ppf, glass);
     var itemRow = product || "—";
+    var amount = (storedAmount !== null) ? storedAmount : amountSummaryText(services, glass, ppf);
     var termText = termLabel();
     var chipLabels = services.map(function(name){
       return docShowWarranty ? serviceWithWarranty(name, ppf) : serviceLabel(name, ppf);
     });
-    var serviceMsg = docShowWarranty ? serviceListText(services, ppf)
+    var serviceMsg = docShowWarranty ? serviceListText(services, ppf, glass)
       : services.map(function(name){ return serviceLabel(name, ppf); }).join(" · ");
     return {
       no:       ($("#f-no").value || "").trim(),
@@ -1084,8 +1225,10 @@
       plate:    ($("#f-plate").value || "").trim(),
       item:     itemRow,
       product:  product,
+      amount:   amount,
       services: services,
       ppf:      ppf,
+      glass:    glass,
       serviceText: serviceMsg,
       serviceMsg:  serviceMsg,
       chipLabels:  chipLabels,
@@ -1117,6 +1260,7 @@
     if(d.plate)    lines.push("· 차량번호 (차대번호) : " + d.plate);
     if(d.serviceMsg) lines.push("· 시공 항목 : " + d.serviceMsg);
     if(d.product)  lines.push("· 시공 품목 : " + d.product);
+    if(d.amount)   lines.push("· 시공 금액 : " + d.amount);
     lines.push("· 시공일 : " + d.date);
     if(d.expiry && d.expiry !== d.term) lines.push("· 보증기간 : " + d.term + " (" + d.expiry + " 까지)");
     else lines.push("· 보증기간 : " + d.term);
@@ -1176,12 +1320,15 @@
   function sourceFromForm(){
     var services = checkedServices();
     var ppf = ppfTier();
+    var glass = glassType();
     return {
       no:        ($("#f-no").value || "").trim(),
       name:      ($("#f-customer").value || "").trim(),
       car:       ($("#f-car").value || "").trim(),
       plate:     ($("#f-plate").value || "").trim(),
-      product:   storedProduct || productListText(services, ppf),
+      product:   storedProduct || productListText(services, ppf, glass),
+      amount:    amountSummaryText(services, glass, ppf),
+      glass:     glass,
       services:  services,
       ppf:       ppf,
       date:      $("#f-date").value || "",
@@ -1197,7 +1344,7 @@
 
   /* 짧은 키로 묶고, 기본값과 같은 항목은 빼기 */
   function buildPayload(src){
-    var o = { v: 2 };
+    var o = { v: 3 };    // v:3 부터 유리막 종류(ct)와 시공 금액(am)이 들어간다
     if(src.no)      o.no = src.no;
     if(src.name)    o.nm = src.name;
     if(src.car)     o.car = src.car;
@@ -1206,6 +1353,8 @@
     var svc = src.services || [];
     if(!(svc.length === 1 && svc[0] === "유리막코팅")) o.sv = svc;   // 기본(유리막코팅만)은 생략 → 예전 링크와 같은 모양
     if(src.ppf && svc.indexOf("PPF") >= 0) o.pt = src.ppf;
+    if(svc.indexOf("유리막코팅") >= 0 && GLASS_TYPES.indexOf(src.glass) >= 0) o.ct = src.glass;
+    if(src.amount)  o.am = src.amount;
     if(src.date)    o.dt = src.date;
     if(src.months)  o.yr = src.months;
     if(src.details) o.de = src.details;
@@ -1267,7 +1416,7 @@
 
   /* 링크의 정보를 (숭은) 입력값에 그대로 채운다 — 그리는 방식은 관리자 화면과 같게 유지 */
   function applyPayload(o){
-    docShowWarranty = (o.v === 2);          // v:2 부터 항목별 보증기간이 들어간 링크
+    docShowWarranty = (typeof o.v === "number" && o.v >= 2);   // v:2 부터 항목별 보증기간이 들어간 링크
     $("#f-no").value       = o.no || "";
     $("#f-customer").value = o.nm || "";
     $("#f-phone").value    = "";            // 개인정보 보호: 연락처는 링크에 담지 않는다
@@ -1277,6 +1426,8 @@
     /* 시공 품목: 링크에 저장된 값(예전 링크의 직접 입력 코팅제 포함)을 그대로 표시한다.
        값이 없으면 체크된 서비스와 SERVICE_PRODUCT 로 자동 계산된다. */
     storedProduct = (o.pr != null) ? String(o.pr).trim() : "";
+    /* 시공 금액: v:3 링크에 저장된 발급 당시 금액. 예전 링크에는 없으므로 "" → 금액 행을 그리지 않는다 */
+    storedAmount = (o.am != null) ? String(o.am).trim() : "";
 
     $("#f-date").value = o.dt || todayISO();
     if(o.yr === "mixed" || o.yr === "__mixed") setTermSelect("__mixed");
@@ -1303,6 +1454,10 @@
     var tier = (PPF_TIERS.indexOf(o.pt) >= 0) ? o.pt : "3종";
     var tr = document.querySelector('input[name="f-ppf-tier"][value="' + tier + '"]');
     if(tr) tr.checked = true;
+    /* 유리막 종류 (예전 링크에는 ct 없음 → 기본 si-14) */
+    var gtype = (GLASS_TYPES.indexOf(o.ct) >= 0) ? o.ct : GLASS_TYPE_DEFAULT;
+    var gr = document.querySelector('input[name="f-glass-type"][value="' + gtype + '"]');
+    if(gr) gr.checked = true;
     syncServiceUI();
     $("#f-work").value = (o.de != null) ? o.de : buildAutoWorkLines();
   }
@@ -1548,24 +1703,25 @@
     /* 체크한 시공 서비스 배지 */
     drawServiceChips(c, d, 420);
 
-    /* 항목 */
+    /* 항목 (금액 정보가 없는 예전 링크는 금액 행을 넣지 않는다) */
     var rows = [
       ["고객명", d.customer || "—", false],
       ["차종", d.car || "—", false],
       ["차량번호 (차대번호)", d.plate || "—", false],
-      ["시공 품목", d.item || "—", false],
-      ["시공일", d.date, false],
-      ["보증기간", d.term, false],
-      ["보증 만료일", d.expiry, true]
+      ["시공 품목", d.item || "—", false]
     ];
+    if(d.amount) rows.push(["시공 금액", d.amount, false]);
+    rows.push(["시공일", d.date, false]);
+    rows.push(["보증기간", d.term, false]);
+    rows.push(["보증 만료일", d.expiry, true]);
 
-    var rowTop = 446, rowH = 58, labelX = 118, valueX = 392, valueRight = W - 118;
+    var rowTop = 446, rowH = 50, labelX = 118, valueX = 392, valueRight = W - 118;
     var cw = valueRight - valueX;
 
     rows.forEach(function(r, i){
       var top = rowTop + i * rowH;
-      var base = top + 38;
       var accent = r[2];
+      var base = top + (accent ? 35 : 34);
 
       if(accent){
         c.save();
@@ -1585,7 +1741,8 @@
       c.fillStyle = accent ? GOLD_L : IVORY;
       c.font = (accent ? "700 " : "500 ") + size + "px " + SANS;
       var guard = 0;
-      while(c.measureText(r[1]).width > cw && size > 17 && guard < 40){
+      /* 시공 품목이 길면(4개 서비스 모두 체크 등) 값 칸을 넘지 않도록 글씨를 자동으로 줄인다 */
+      while(c.measureText(r[1]).width > cw && size > 13 && guard < 60){
         size -= 1;
         c.font = (accent ? "700 " : "500 ") + size + "px " + SANS;
         guard++;
@@ -1599,7 +1756,7 @@
     });
 
     /* 시공 내용 */
-    var y = rowTop + rows.length * rowH + 48;
+    var y = rowTop + rows.length * rowH + 40;
     sectionHeading(c, "시공 내용", 118, y);
 
     var workLines = [];
@@ -1618,6 +1775,11 @@
         c.font = "400 " + workSize + "px " + SANS;
         workLines = wrapLines(c, workText, maxWorkWidth);
       }
+      if(workLines.length > 6){
+        workSize = 16.5; workLH = 22;
+        c.font = "400 " + workSize + "px " + SANS;
+        workLines = wrapLines(c, workText, maxWorkWidth);
+      }
       if(workLines.length > 7){
         workLines = workLines.slice(0, 7);
         workLines[6] = workLines[6].replace(/.$/, "…");
@@ -1632,14 +1794,14 @@
     });
 
     /* 관리 및 보증 안내 (소제목 + 번호 항목 전체) */
-    var workGap = (workLines.length >= 5) ? 26 : 36;
+    var workGap = (workLines.length >= 5) ? 24 : 36;
     var ny = y + 32 + workLines.length * workLH + workGap;
     sectionHeading(c, "관리 및 보증 안내", 118, ny);
 
     var noticeRaw = (d.notice && d.notice.length) ? d.notice : DEFAULT_NOTICE.split("\n");
     var noticeGroups = parseNoticeGroups(noticeRaw);
     var textX = 152, maxTextW = 790, numRightX = 140;
-    var maxBottom = 1372;
+    var maxBottom = 1392;   // 최악(4개 서비스+사용자 3줄)에도 9개 안내 항목이 모두 들어가는 높이 (확인·직인·푸터는 그에 맞춰 내려간다)
 
     function noticeMeasure(cfg){
       c.font = "400 " + cfg.size + "px " + SANS;
@@ -2017,6 +2179,7 @@
     if(!box) return;
     var list = checkedServices();
     var ppf = ppfTier();
+    var glass = glassType();
     box.innerHTML = "";
     /* ?v= 링크로 열린 이미 발급된 보증서: 링크에 저장된 시공 품목을 그대로 표시 */
     if(storedProduct){
@@ -2034,6 +2197,19 @@
       row0.appendChild(s0);
       row0.appendChild(v0);
       box.appendChild(row0);
+      if(storedAmount){
+        var t0 = document.createElement("div");
+        t0.className = "prod-row total-row";
+        var tk0 = document.createElement("span");
+        tk0.className = "svc";
+        tk0.textContent = "합계";
+        var tv0 = document.createElement("span");
+        tv0.className = "prod";
+        tv0.textContent = storedAmount;
+        t0.appendChild(tk0);
+        t0.appendChild(tv0);
+        box.appendChild(t0);
+      }
       var sum0 = $("#f-product-summary");
       if(sum0){ sum0.textContent = storedProduct; sum0.setAttribute("data-admin-text", ""); }
       return;
@@ -2041,35 +2217,58 @@
     if(!list.length){
       var empty = document.createElement("div");
       empty.className = "prod-empty";
-      empty.textContent = "시공 서비스를 체크하면 제품이 자동으로 표시됩니다.";
+      empty.textContent = "시공 서비스를 체크하면 제품과 금액이 자동으로 표시됩니다.";
       box.appendChild(empty);
     }else{
       list.forEach(function(name){
-        var p = productNameFor(name);
+        var p = productNameFor(name, glass, ppf);
+        var pv = priceValueFor(name, glass, ppf);
         var row = document.createElement("div");
-        row.className = "prod-row" + (p ? "" : " is-tbd");
+        row.className = "prod-row" + ((p && pv != null) ? "" : " is-tbd");
         var svc = document.createElement("span");
         svc.className = "svc";
         svc.textContent = serviceLabel(name, ppf);
         var val = document.createElement("span");
         val.className = "prod" + (p ? "" : " tbd");
-        val.textContent = p || "미정";
+        val.textContent = p || "제품 미정";
+        var price = document.createElement("span");
+        price.className = "price" + (pv != null ? "" : " tbd");
+        price.textContent = (pv != null) ? wonFormat(pv) : "금액 미정";
         row.appendChild(svc);
         row.appendChild(val);
+        row.appendChild(price);
         box.appendChild(row);
       });
+      var totalRow = document.createElement("div");
+      totalRow.className = "prod-row total-row";
+      var tSvc = document.createElement("span");
+      tSvc.className = "svc";
+      tSvc.textContent = "합계";
+      var tVal = document.createElement("span");
+      tVal.className = "prod";
+      tVal.textContent = amountSummaryText(list, glass, ppf) || "—";
+      totalRow.appendChild(tSvc);
+      totalRow.appendChild(tVal);
+      box.appendChild(totalRow);
     }
     var sum = $("#f-product-summary");
     if(sum){
-      var txt = productListText(list, ppf);
+      var txt = productListText(list, ppf, glass);
       sum.textContent = txt || "—";
-      sum.setAttribute("data-admin-text", productAdminText(list, ppf));
+      sum.setAttribute("data-admin-text", productAdminText(list, ppf, glass));
     }
   }
 
-  /* 체크 상태에 따라 PPF 종류 보이기 · 시공 품목 자동 표시 갱신 */
+  /* 체크 상태에 따라 유리막 종류 · PPF 종류 보이기 · 시공 품목/금액 자동 표시 갱신 */
   function syncServiceUI(){
     var list = checkedServices();
+    var hasGlass = list.indexOf("유리막코팅") >= 0;
+    var gpanel = $("#glass-panel");
+    if(gpanel) gpanel.classList.toggle("open", hasGlass);
+    if(hasGlass && !document.querySelector('input[name="f-glass-type"]:checked')){
+      var gd = document.querySelector('input[name="f-glass-type"][value="' + GLASS_TYPE_DEFAULT + '"]');
+      if(gd) gd.checked = true;
+    }
     var hasPpf = list.indexOf("PPF") >= 0;
     var panel = $("#ppf-panel");
     if(panel) panel.classList.toggle("open", hasPpf);
@@ -2080,7 +2279,7 @@
     renderProductBox();
   }
 
-  function setServices(list, tier){
+  function setServices(list, tier, glass){
     SERVICES.forEach(function(name){
       var el = document.querySelector('input[name="f-svc"][value="' + name + '"]');
       if(el) el.checked = list.indexOf(name) >= 0;
@@ -2088,6 +2287,10 @@
     if(tier && PPF_TIERS.indexOf(tier) >= 0){
       var tr = document.querySelector('input[name="f-ppf-tier"][value="' + tier + '"]');
       if(tr) tr.checked = true;
+    }
+    if(glass && GLASS_TYPES.indexOf(glass) >= 0){
+      var gr = document.querySelector('input[name="f-glass-type"][value="' + glass + '"]');
+      if(gr) gr.checked = true;
     }
     syncServiceUI();
   }
@@ -2153,7 +2356,7 @@
       showToast("체크한 항목의 보증기간으로 맞췄습니다");
     });
 
-    Array.prototype.forEach.call(document.querySelectorAll('input[name="f-svc"], input[name="f-ppf-tier"]'), function(el){
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="f-svc"], input[name="f-ppf-tier"], input[name="f-glass-type"]'), function(el){
       el.addEventListener("change", function(){
         syncServiceUI();
         syncWorkText();
@@ -2215,7 +2418,7 @@
       $("#f-phone").value = "010-1234-5678";
       $("#f-car").value = "카니발 하이리무진";
       $("#f-plate").value = "12가 3456";
-      setServices(["유리막코팅"], "3종");
+      setServices(["유리막코팅"], "3종", GLASS_TYPE_DEFAULT);
       $("#f-date").value = todayISO();
       termTouched = false;
       syncTermFromServices(true);
@@ -2231,7 +2434,7 @@
       $("#f-phone").value = "";
       $("#f-car").value = "";
       $("#f-plate").value = "";
-      setServices(["유리막코팅"], "3종");
+      setServices(["유리막코팅"], "3종", GLASS_TYPE_DEFAULT);
       $("#f-no").value = makeNumber();
       $("#f-date").value = todayISO();
       termTouched = false;
