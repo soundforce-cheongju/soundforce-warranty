@@ -376,11 +376,21 @@
     font-size:11.5px;letter-spacing:.09em;color:var(--gold);font-weight:700;
   }
   .ppf-label small{font-size:11px;letter-spacing:0;color:var(--muted-2);font-weight:500}
+  /* PPF 종류 버튼 위 "중복 선택 가능" 라벨 */
+  .ppf-multi{
+    display:inline-block;padding:2px 8px;border-radius:999px;line-height:1.3;
+    border:1px solid rgba(201,168,106,.48);background:rgba(201,168,106,.16);
+    color:var(--gold-l);font-size:10.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+  }
   .ppf-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
   /* PPF 6개 옵션 버튼: 이름이 긴 "프론트 패키지"도 한 줄에 들어가게 */
   .ppf-pills.six .ppf-pill.price span{padding:6px 2px}
   .ppf-pills.six .ppf-pill.price span b{font-size:13.5px;letter-spacing:0;white-space:nowrap}
-  .ppf-pill{position:relative;display:flex;cursor:pointer;user-select:none;-webkit-user-select:none}
+  .ppf-pill{
+    position:relative;display:flex;cursor:pointer;user-select:none;-webkit-user-select:none;
+    margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;
+    -webkit-appearance:none;appearance:none;
+  }
   .ppf-pill input{position:absolute;opacity:0;width:0;height:0;margin:0}
   .ppf-pill span{
     flex:1;display:flex;align-items:center;justify-content:center;
@@ -389,13 +399,16 @@
     color:var(--muted);font-size:14.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap;
     transition:border-color .16s, background .16s, color .16s, box-shadow .16s, transform .12s;
   }
-  .ppf-pill input:checked + span{
+  .ppf-pill input:checked + span,
+  .ppf-pill[aria-pressed="true"] span{
     color:#171308;
     background:linear-gradient(160deg,#e8d3a0,#c9a86a 55%,#b08f52);
     border-color:rgba(233,215,174,.95);
     box-shadow:0 6px 16px rgba(201,168,106,.22), inset 0 1px 0 rgba(255,255,255,.45);
   }
-  .ppf-pill input:focus-visible + span{box-shadow:0 0 0 3px rgba(201,168,106,.3)}
+  .ppf-pill[aria-pressed="false"]:hover span{border-color:rgba(201,168,106,.42);color:var(--gold-l)}
+  .ppf-pill input:focus-visible + span,
+  .ppf-pill:focus-visible span{box-shadow:0 0 0 3px rgba(201,168,106,.3)}
   .ppf-pill:active span{transform:translateY(1px)}
   /* 유리막 종류 (si-14 / 그라픽스6) · 가격이 함께 보이는 2열 선택 */
   .ppf-pills.two{grid-template-columns:repeat(2,1fr)}
@@ -405,15 +418,19 @@
     font-style:normal;font-size:11px;font-weight:600;letter-spacing:.01em;
     color:var(--gold);opacity:.9;
   }
-  .ppf-pill.price input:checked + span em{color:rgba(23,19,8,.82);opacity:1}
-  /* 선택한 PPF 종류의 구성 부위 안내 */
+  .ppf-pill.price input:checked + span em,
+  .ppf-pill.price[aria-pressed="true"] span em{color:rgba(23,19,8,.82);opacity:1}
+  /* 선택한 PPF 종류(중복 선택 포함)의 구성 부위와 금액 합계 안내 */
   .ppf-parts{
-    display:flex;flex-wrap:wrap;align-items:center;gap:5px;
+    display:flex;flex-direction:column;gap:5px;
     margin-top:9px;padding-top:9px;border-top:1px dashed rgba(201,168,106,.28);
     font-size:11.5px;line-height:1.35;
   }
   .ppf-parts:empty{display:none}
+  .ppf-parts .ppf-head,.ppf-parts .ppf-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
   .ppf-parts .k{flex:0 0 auto;color:var(--gold);font-weight:700;letter-spacing:.04em;margin-right:2px}
+  .ppf-parts .ppf-head .k{color:var(--gold-l);font-size:12px;letter-spacing:0}
+  .ppf-parts .ppf-break{color:var(--muted);font-weight:600;font-size:11px;letter-spacing:0}
   .ppf-parts .part{
     display:inline-block;padding:2px 8px;border-radius:999px;
     border:1px solid rgba(201,168,106,.32);background:rgba(0,0,0,.26);
@@ -623,14 +640,14 @@
         <div class="ppf-panel" id="ppf-panel">
           <div class="ppf-inner">
             <div class="ppf-box">
-              <div class="ppf-label">PPF 종류 <small>한 가지를 선택하세요</small></div>
-              <div class="ppf-pills six" id="ppf-tier-pills" role="radiogroup" aria-label="PPF 종류">
-                <label class="ppf-pill price"><input type="radio" name="f-ppf-tier" value="3종" checked><span><b>3종</b><em>10만</em></span></label>
-                <label class="ppf-pill price"><input type="radio" name="f-ppf-tier" value="4종"><span><b>4종</b><em>15만</em></span></label>
-                <label class="ppf-pill price"><input type="radio" name="f-ppf-tier" value="5종"><span><b>5종</b><em>30만</em></span></label>
-                <label class="ppf-pill price"><input type="radio" name="f-ppf-tier" value="7종"><span><b>7종</b><em>45만</em></span></label>
-                <label class="ppf-pill price"><input type="radio" name="f-ppf-tier" value="9종"><span><b>9종</b><em>90만</em></span></label>
-                <label class="ppf-pill price"><input type="radio" name="f-ppf-tier" value="프론트 패키지"><span><b>프론트 패키지</b><em>120만</em></span></label>
+              <div class="ppf-label">PPF 종류 <span class="ppf-multi">중복 선택 가능</span></div>
+              <div class="ppf-pills six" id="ppf-tier-pills" role="group" aria-label="PPF 종류 (중복 선택 가능)">
+                <button type="button" class="ppf-pill price" data-tier="3종" aria-pressed="true"><span><b>3종</b><em>10만</em></span></button>
+                <button type="button" class="ppf-pill price" data-tier="4종" aria-pressed="false"><span><b>4종</b><em>15만</em></span></button>
+                <button type="button" class="ppf-pill price" data-tier="5종" aria-pressed="false"><span><b>5종</b><em>30만</em></span></button>
+                <button type="button" class="ppf-pill price" data-tier="7종" aria-pressed="false"><span><b>7종</b><em>45만</em></span></button>
+                <button type="button" class="ppf-pill price" data-tier="9종" aria-pressed="false"><span><b>9종</b><em>90만</em></span></button>
+                <button type="button" class="ppf-pill price" data-tier="프론트 패키지" aria-pressed="false"><span><b>프론트 패키지</b><em>120만</em></span></button>
               </div>
               <div class="ppf-parts" id="ppf-parts" role="status" aria-live="polite" aria-label="선택한 PPF 종류의 구성 부위와 금액"></div>
             </div>
@@ -837,6 +854,8 @@
   };
   /* 고객용 링크(v:4)의 짧은 PPF 코드: 3·4·5·7·9 는 숫자, 프론트 패키지는 'f' */
   var PPF_CODES = { "3종": "3", "4종": "4", "5종": "5", "7종": "7", "9종": "9", "프론트 패키지": "f" };
+  /* PPF 를 처음 켰을 때 기본으로 골라 두는 종류 */
+  var PPF_DEFAULT_TIER = "3종";
   var SERVICE_TITLES = {
     "유리막코팅": ["유리막 코팅 보증서", "GLASS COATING WARRANTY CERTIFICATE"],
     "가죽코팅":  ["가죽 코팅 보증서", "LEATHER COATING WARRANTY CERTIFICATE"],
@@ -892,14 +911,42 @@
     return out;
   }
 
-  function ppfTier(){
-    var el = document.querySelector('input[name="f-ppf-tier"]:checked');
-    return el ? el.value : "";
+  /* PPF 종류 다중 선택: aria-pressed="true" 인 버튼을 PPF_TIERS 순서대로 모은다 */
+  function ppfTiers(){
+    var out = [];
+    PPF_TIERS.forEach(function(t){
+      var btn = document.querySelector('#ppf-tier-pills .ppf-pill[data-tier="' + t + '"]');
+      if(btn && btn.getAttribute("aria-pressed") === "true") out.push(t);
+    });
+    return out;
   }
 
-  /* PPF 종류의 구성 부위 목록 (모르는 종류면 빈 배열) */
+  /* 표시 함수에 넘어온 PPF 인자(배열 · 종류 이름 하나 · 코드 문자열 · 없음)를 종류 배열로 맞춘다 */
+  function normalizePpfTiers(ppf){
+    if(Array.isArray(ppf)){
+      return PPF_TIERS.filter(function(t){ return ppf.indexOf(t) >= 0; });
+    }
+    if(typeof ppf === "string" && ppf){
+      if(PPF_TIERS.indexOf(ppf) >= 0) return [ppf];
+      return ppfTiersFromCode(ppf);
+    }
+    if(ppf == null) return ppfTiers();
+    return [];
+  }
+
+  /* PPF 종류 버튼(중복 선택)의 눌림 상태를 배열대로 맞춘다 */
+  function setPpfTiers(tiers){
+    var want = normalizePpfTiers(Array.isArray(tiers) ? tiers : [tiers]);
+    if(!want.length) want = [PPF_DEFAULT_TIER];
+    Array.prototype.forEach.call(document.querySelectorAll("#ppf-tier-pills .ppf-pill"), function(btn){
+      var t = btn.getAttribute("data-tier");
+      btn.setAttribute("aria-pressed", want.indexOf(t) >= 0 ? "true" : "false");
+    });
+  }
+
+  /* PPF 종류 하나의 구성 부위 목록 (모르는 종류면 빈 배열) */
   function ppfPartsFor(tier){
-    var arr = PPF_PARTS[tier || ppfTier()];
+    var arr = PPF_PARTS[tier];
     return Array.isArray(arr) ? arr : [];
   }
 
@@ -907,13 +954,40 @@
     return ppfPartsFor(tier).join(", ");
   }
 
-  /* 고객용 링크의 짧은 코드(t)를 PPF 종류 이름으로 되돌린다. 모르면 "" (기본값 3종) */
-  function ppfTierFromCode(code){
+  /* 여러 종류를 골랐을 때 구성 부위를 중복 없이, 선택한 종류 순서대로 합친다 */
+  function ppfUniqueParts(tiers){
+    var out = [];
+    normalizePpfTiers(tiers).forEach(function(t){
+      ppfPartsFor(t).forEach(function(p){ if(out.indexOf(p) < 0) out.push(p); });
+    });
+    return out;
+  }
+
+  function ppfAllPartsText(tiers){
+    return ppfUniqueParts(tiers).join(", ");
+  }
+
+  /* 표시용 옵션 이름: "5종 + 프론트 패키지" */
+  function ppfOptionLabel(tiers){
+    return normalizePpfTiers(tiers).join(" + ");
+  }
+
+  /* 고객용 링크의 짧은 코드(t)를 PPF 종류 배열로 되돌린다.
+     예: 5 → ["5종"] · "f" → ["프론트 패키지"] · "5f" → ["5종", "프론트 패키지"] · "39f" → ["3종", "9종", "프론트 패키지"]
+     예전 단일 선택 링크(숫자 · "f" · "front")도 그대로 읽는다. */
+  function ppfTiersFromCode(code){
     var s = String(code == null ? "" : code).trim();
-    if(s === "f" || s === "front") return "프론트 패키지";
-    var n = parseInt(s, 10);
-    if(n > 0 && PPF_TIERS.indexOf(n + "종") >= 0) return n + "종";
-    return "";
+    if(!s) return [];
+    if(s.toLowerCase() === "front") s = "f";
+    var want = {};
+    Array.from(s).forEach(function(ch){
+      if(ch === "f" || ch === "F") want["프론트 패키지"] = true;
+      else if(ch >= "1" && ch <= "9"){
+        var name = parseInt(ch, 10) + "종";
+        if(PPF_TIERS.indexOf(name) >= 0) want[name] = true;
+      }
+    });
+    return PPF_TIERS.filter(function(t){ return want[t]; });
   }
 
   /* PPF 종류 버튼에 붙는 짧은 금액: 100,000 → "10만", 1,200,000 → "120만" */
@@ -923,9 +997,9 @@
   }
 
   function applyPpfPriceHints(){
-    Array.prototype.forEach.call(document.querySelectorAll("#ppf-tier-pills .ppf-pill"), function(label){
-      var input = label.querySelector("input"), em = label.querySelector("em");
-      if(input && em) em.textContent = ppfPriceHintFor(input.value);
+    Array.prototype.forEach.call(document.querySelectorAll("#ppf-tier-pills .ppf-pill"), function(btn){
+      var tier = btn.getAttribute("data-tier"), em = btn.querySelector("em");
+      if(tier && em) em.textContent = ppfPriceHintFor(tier);
     });
   }
 
@@ -938,9 +1012,12 @@
     return (typeof m === "number" && m > 0) ? ("보증 " + monthsToLabel(m)) : "보증 별도 안내";
   }
 
-  /* PPF 는 종수를 붙인다: "PPF 5종" */
+  /* PPF 는 선택한 종류를 붙인다: "PPF 5종" · 중복 선택은 "PPF 5종 + 프론트 패키지" */
   function serviceLabel(name, ppf){
-    if(name === "PPF" && ppf) return "PPF " + ppf;
+    if(name === "PPF"){
+      var label = ppfOptionLabel(ppf);
+      return label ? ("PPF " + label) : "PPF";
+    }
     return name;
   }
 
@@ -984,7 +1061,7 @@
     var pv = priceValueFor(name, glass, ppf);
     var priceTxt = (pv != null) ? wonFormat(pv) : "금액 별도 안내";
     if(name === "PPF"){
-      var parts = ppfPartsText(ppf || ppfTier());
+      var parts = ppfAllPartsText(ppf);
       if(parts) return base + " (" + parts + ") - " + warrantyLabelFor(name) + " · " + priceTxt;
     }
     var head = base + (p ? " " + p : "");
@@ -1014,14 +1091,25 @@
     return (typeof p === "string" && p.trim()) ? p.trim() : null;
   }
 
-  /* 항목 금액(원). 정해지지 않았으면 null */
+  /* 항목 금액(원). 정해지지 않았으면 null
+     - 유리막코팅: 선택한 유리막 종류 금액
+     - PPF: 선택한 종류들의 금액 합계 (중복 선택) */
   function priceValueFor(name, glass, ppf){
     var p = SERVICE_PRICE[name];
     if(typeof p === "number") return (p > 0) ? p : null;
     if(p && typeof p === "object"){
-      var key = (name === "유리막코팅") ? (glass || glassType()) : (ppf || ppfTier());
-      var v = p[key];
-      return (typeof v === "number" && v > 0) ? v : null;
+      if(name === "유리막코팅"){
+        var gv = p[glass || glassType()];
+        return (typeof gv === "number" && gv > 0) ? gv : null;
+      }
+      if(name === "PPF"){
+        var total = 0, any = false;
+        normalizePpfTiers(ppf).forEach(function(t){
+          var tv = p[t];
+          if(typeof tv === "number" && tv > 0){ total += tv; any = true; }
+        });
+        return any ? total : null;
+      }
     }
     return null;
   }
@@ -1064,12 +1152,21 @@
     return (list || []).map(function(name){ return serviceProductLabel(name, ppf, g); }).join(" · ");
   }
 
-  /* 관리 화면 자동 표시줄: "유리막코팅: si-14 · 400,000원 · 가죽코팅: 그라픽스 레더 · 250,000원 · ..." */
+  /* 관리 화면 자동 표시줄: "유리막코팅: si-14 · 400,000원 · PPF 5종: 제품 미정 · 300,000원 · PPF 프론트 패키지: 제품 미정 · 1,200,000원"
+     (PPF 는 중복 선택한 옵션을 하나씩 나열한다) */
   function productAdminText(list, ppf, glass){
     var g = glass || glassType();
-    return (list || []).map(function(name){
-      return serviceLabel(name, ppf) + ": " + (productNameFor(name, g, ppf) || "제품 미정") + " · " + priceTextFor(name, g, ppf);
-    }).join(" · ");
+    var out = [];
+    (list || []).forEach(function(name){
+      if(name === "PPF"){
+        normalizePpfTiers(ppf).forEach(function(t){
+          out.push(serviceLabel(name, [t]) + ": " + (productNameFor(name, g, [t]) || "제품 미정") + " · " + priceTextFor(name, g, [t]));
+        });
+        return;
+      }
+      out.push(serviceLabel(name, ppf) + ": " + (productNameFor(name, g, ppf) || "제품 미정") + " · " + priceTextFor(name, g, ppf));
+    });
+    return out.join(" · ");
   }
 
   function certTitle(d){
@@ -1098,7 +1195,7 @@
      예: "유리막코팅 si-14 (보증 1년 · 400,000원)" / "PPF 5종 (보증 1년 · 금액 별도 안내)" */
   function buildAutoWorkLines(){
     var list = checkedServices();
-    var ppf = ppfTier();
+    var ppf = ppfTiers();
     var glass = glassType();
     return list.map(function(name){ return workLineFor(name, glass, ppf); }).join("\n");
   }
@@ -1111,7 +1208,7 @@
       "유리막코팅(?:\\s+(?:si-14|그라픽스6))?\\s*\\(보증\\s*(?:\\d+년|\\d+개월|별도 안내)(?:\\s*·\\s*[^)]+)?\\)" +
       "|가죽코팅(?:\\s+그라픽스 레더)?\\s*\\(보증\\s*(?:\\d+년|\\d+개월|별도 안내)(?:\\s*·\\s*[^)]+)?\\)" +
       "|유리발수(?:\\s+(?:그라픽스 레인|위드지))?\\s*\\(보증\\s*(?:\\d+년|\\d+개월|별도 안내)(?:\\s*·\\s*[^)]+)?\\)" +
-      "|PPF(?:\\s*(?:\\d+종|프론트 패키지))?\\s*(?:\\(보증\\s*(?:\\d+년|\\d+개월|별도 안내)(?:\\s*·\\s*[^)]+)?\\)|\\([^)]*\\)\\s*-\\s*보증\\s*(?:\\d+년|\\d+개월|별도 안내)(?:\\s*·\\s*.+)?)" +
+      "|PPF(?:\\s*(?:\\d+종|프론트 패키지)(?:\\s*\\+\\s*(?:\\d+종|프론트 패키지))*)?\\s*(?:\\(보증\\s*(?:\\d+년|\\d+개월|별도 안내)(?:\\s*·\\s*[^)]+)?\\)|\\([^)]*\\)\\s*-\\s*보증\\s*(?:\\d+년|\\d+개월|별도 안내)(?:\\s*·\\s*.+)?)" +
     ")$"
   );
 
@@ -1312,7 +1409,7 @@
   function getData(){
     var iso = $("#f-date").value || todayISO();
     var services = checkedServices();
-    var ppf = ppfTier();
+    var ppf = ppfTiers();
     var glass = glassType();
     /* 시공 품목 / 금액은 체크한 서비스로 자동 계산. 링크(?v=)에 저장된 값이 있으면 그것을 우선한다.
        예전 링크(금액 정보 없음)는 storedAmount 가 "" 이라 금액 행을 그리지 않는다. */
@@ -1438,7 +1535,7 @@
   /* 지금 입력된 보증서 정보 (원본 값) */
   function sourceFromForm(){
     var services = checkedServices();
-    var ppf = ppfTier();
+    var ppf = ppfTiers();
     var glass = glassType();
     return {
       no:        ($("#f-no").value || "").trim(),
@@ -1480,10 +1577,13 @@
       if(gi > 0) o.c = gi;                     // si-14(0) 는 기본값이라 생략 → 그라픽스6(1)
     }
     if(svc.indexOf("PPF") >= 0){
-      /* 부위·금액 문자열은 담지 않고 짧은 코드만: 3 / 4 / 5 / 7 / 9 또는 "f"(프론트 패키지) */
-      var pcode = PPF_CODES[src.ppf];
+      /* 부위·금액 문자열은 담지 않고 짧은 코드만 담는다.
+         - 하나만 골랐을 때: 예전처럼 숫자 3 / 4 / 5 / 7 / 9 또는 "f"(프론트 패키지)
+         - 여러 개 골랐을 때: 정렬된 문자 조합 예 "5f"(5종 + 프론트 패키지), "39f" */
+      var pcode = normalizePpfTiers(src.ppf).map(function(t){ return PPF_CODES[t] || ""; }).join("");
       if(pcode === "f") o.t = "f";
-      else if(pcode) o.t = parseInt(pcode, 10);
+      else if(pcode.length === 1) o.t = parseInt(pcode, 10);
+      else if(pcode) o.t = pcode;
     }
 
     var du = customWorkLines(src.details);
@@ -1577,22 +1677,23 @@
     $("#f-plate").value    = o.pl || "";
 
     /* 시공 서비스 · 유리막 종류 · PPF 종류
-       - v:4 는 s(코드 문자열) · c(유리막 종류 번호) · t(PPF 종수) 로 담겨 온다
+       - v:4 는 s(코드 문자열) · c(유리막 종류 번호) · t(PPF 종류 코드: 5 / "f" / "5f" / "39f") 로 담겨 온다
        - 예전 링크에는 sv/ct/pt 가 없으므로 유리막코팅 · si-14 · 3종으로 본다 */
-    var svc = null, gtype = null, ptier = null;
+    var svc = null, gtype = null, ptiers = null;
     if(isV4){
       var codeStr = (typeof o.s === "string") ? o.s : "g";
       svc = SERVICES.filter(function(name){ return codeStr.indexOf(SERVICE_CODES[name]) >= 0; });
       var gi = parseInt(o.c, 10);
       gtype = (gi > 0 && GLASS_TYPES[gi]) ? GLASS_TYPES[gi] : GLASS_TYPE_DEFAULT;
-      ptier = ppfTierFromCode(o.t) || "3종";
+      ptiers = ppfTiersFromCode(o.t);
+      if(!ptiers.length) ptiers = [PPF_DEFAULT_TIER];
     }else{
       if(Array.isArray(o.sv)){
         svc = SERVICES.filter(function(name){ return o.sv.indexOf(name) >= 0; });
       }
       if(!svc) svc = ["유리막코팅"];
       gtype = (GLASS_TYPES.indexOf(o.ct) >= 0) ? o.ct : GLASS_TYPE_DEFAULT;
-      ptier = (PPF_TIERS.indexOf(o.pt) >= 0) ? o.pt : "3종";
+      ptiers = [(PPF_TIERS.indexOf(o.pt) >= 0) ? o.pt : PPF_DEFAULT_TIER];
     }
 
     /* 시공 품목: 링크에 저장된 값(예전 링크의 직접 입력 코팅제 포함)을 그대로 표시한다.
@@ -1626,8 +1727,7 @@
       var el = document.querySelector('input[name="f-svc"][value="' + name + '"]');
       if(el) el.checked = svc.indexOf(name) >= 0;
     });
-    var tr = document.querySelector('input[name="f-ppf-tier"][value="' + ptier + '"]');
-    if(tr) tr.checked = true;
+    setPpfTiers(ptiers);
     var gr = document.querySelector('input[name="f-glass-type"][value="' + gtype + '"]');
     if(gr) gr.checked = true;
     syncServiceUI();
@@ -1921,7 +2021,7 @@
       c.font = (accent ? "700 " : "500 ") + size + "px " + SANS;
       var guard = 0;
       /* 시공 품목이 길면(4개 서비스 모두 체크 등) 값 칸을 넘지 않도록 글씨를 자동으로 줄인다 */
-      while(c.measureText(r[1]).width > cw && size > 13 && guard < 60){
+      while(c.measureText(r[1]).width > cw && size > 11.5 && guard < 60){
         size -= 1;
         c.font = (accent ? "700 " : "500 ") + size + "px " + SANS;
         guard++;
@@ -2398,12 +2498,44 @@
   /* ============================================================
      초기화 · 이벤트
      ============================================================ */
+  /* 시공 품목 자동 표시 박스의 한 줄 (PPF 는 선택한 옵션 하나당 한 줄) */
+  function appendProductRow(box, name, ppf, glass){
+    var p = productNameFor(name, glass, ppf);
+    var pv = priceValueFor(name, glass, ppf);
+    var row = document.createElement("div");
+    row.className = "prod-row" + ((p && pv != null) ? "" : " is-tbd");
+    var parts = (name === "PPF") ? ppfPartsFor(normalizePpfTiers(ppf)[0]) : [];
+    if(parts.length) row.className += " has-parts";
+    var svc = document.createElement("span");
+    svc.className = "svc";
+    svc.textContent = serviceLabel(name, ppf);
+    var val = document.createElement("span");
+    val.className = "prod" + (p ? "" : " tbd");
+    val.textContent = p || "제품 미정";
+    var price = document.createElement("span");
+    price.className = "price" + (pv != null ? "" : " tbd");
+    price.textContent = (pv != null) ? wonFormat(pv) : "금액 미정";
+    row.appendChild(svc);
+    row.appendChild(val);
+    row.appendChild(price);
+    if(parts.length){
+      var pp = document.createElement("div");
+      pp.className = "prod-parts";
+      var pk = document.createElement("b");
+      pk.textContent = "구성 부위";
+      pp.appendChild(pk);
+      pp.appendChild(document.createTextNode(parts.join(", ")));
+      row.appendChild(pp);
+    }
+    box.appendChild(row);
+  }
+
   /* 시공 서비스에 따른 시공 품목 / 코팅제 자동 표시 */
   function renderProductBox(){
     var box = $("#f-product-list");
     if(!box) return;
     var list = checkedServices();
-    var ppf = ppfTier();
+    var ppf = ppfTiers();
     var glass = glassType();
     box.innerHTML = "";
     /* ?v= 링크로 열린 이미 발급된 보증서: 링크에 저장된 시공 품목을 그대로 표시 */
@@ -2446,34 +2578,14 @@
       box.appendChild(empty);
     }else{
       list.forEach(function(name){
-        var p = productNameFor(name, glass, ppf);
-        var pv = priceValueFor(name, glass, ppf);
-        var row = document.createElement("div");
-        row.className = "prod-row" + ((p && pv != null) ? "" : " is-tbd");
-        var parts = (name === "PPF") ? ppfPartsFor(ppf) : [];
-        if(parts.length) row.className += " has-parts";
-        var svc = document.createElement("span");
-        svc.className = "svc";
-        svc.textContent = serviceLabel(name, ppf);
-        var val = document.createElement("span");
-        val.className = "prod" + (p ? "" : " tbd");
-        val.textContent = p || "제품 미정";
-        var price = document.createElement("span");
-        price.className = "price" + (pv != null ? "" : " tbd");
-        price.textContent = (pv != null) ? wonFormat(pv) : "금액 미정";
-        row.appendChild(svc);
-        row.appendChild(val);
-        row.appendChild(price);
-        if(parts.length){
-          var pp = document.createElement("div");
-          pp.className = "prod-parts";
-          var pk = document.createElement("b");
-          pk.textContent = "구성 부위";
-          pp.appendChild(pk);
-          pp.appendChild(document.createTextNode(parts.join(", ")));
-          row.appendChild(pp);
+        if(name === "PPF"){
+          /* PPF 는 중복 선택한 옵션을 한 줄씩 나열하고 각각의 금액을 보여 준다 */
+          var tiers = ppfTiers();
+          if(!tiers.length) tiers = [PPF_DEFAULT_TIER];
+          tiers.forEach(function(tier){ appendProductRow(box, name, [tier], glass); });
+          return;
         }
-        box.appendChild(row);
+        appendProductRow(box, name, null, glass);
       });
       var totalRow = document.createElement("div");
       totalRow.className = "prod-row total-row";
@@ -2495,29 +2607,52 @@
     }
   }
 
-  /* PPF 패널의 선택한 종류 구성 부위 안내 */
+  /* PPF 패널의 선택한 종류(중복 선택 포함) 구성 부위 · 금액 합계 안내 */
   function renderPpfParts(){
     var box = $("#ppf-parts");
     if(!box) return;
-    var list = checkedServices();
-    var parts = (list.indexOf("PPF") >= 0) ? ppfPartsFor(ppfTier()) : [];
     box.innerHTML = "";
-    if(!parts.length) return;
+    var list = checkedServices();
+    if(list.indexOf("PPF") < 0) return;
+    var tiers = ppfTiers();
+    if(!tiers.length) return;
+
+    var head = document.createElement("div");
+    head.className = "ppf-head";
+    var sel = document.createElement("span");
+    sel.className = "k";
+    sel.textContent = "PPF " + tiers.join(" + ");
+    head.appendChild(sel);
+    var total = priceValueFor("PPF", null, tiers);
+    var amt = document.createElement("span");
+    amt.className = "amount";
+    amt.textContent = (total != null) ? ("합계 " + wonFormat(total)) : "금액 미정";
+    head.appendChild(amt);
+    box.appendChild(head);
+
+    if(tiers.length > 1){
+      var br = document.createElement("div");
+      br.className = "ppf-break";
+      br.textContent = tiers.map(function(t){
+        var tv = priceValueFor("PPF", null, [t]);
+        return t + " " + ((tv != null) ? wonFormat(tv) : "금액 미정");
+      }).join(" + ");
+      box.appendChild(br);
+    }
+
+    var prow = document.createElement("div");
+    prow.className = "ppf-row";
     var k = document.createElement("span");
     k.className = "k";
     k.textContent = "구성 부위";
-    box.appendChild(k);
-    parts.forEach(function(p){
+    prow.appendChild(k);
+    ppfUniqueParts(tiers).forEach(function(p){
       var el = document.createElement("span");
       el.className = "part";
       el.textContent = p;
-      box.appendChild(el);
+      prow.appendChild(el);
     });
-    var amt = document.createElement("span");
-    amt.className = "amount";
-    var pv = priceValueFor("PPF", null, ppfTier());
-    amt.textContent = (pv != null) ? wonFormat(pv) : "금액 미정";
-    box.appendChild(amt);
+    box.appendChild(prow);
   }
 
   /* 체크 상태에 따라 유리막 종류 · PPF 종류 보이기 · 시공 품목/금액 자동 표시 갱신 */
@@ -2533,22 +2668,21 @@
     var hasPpf = list.indexOf("PPF") >= 0;
     var panel = $("#ppf-panel");
     if(panel) panel.classList.toggle("open", hasPpf);
-    if(hasPpf && !ppfTier()){
-      var r = document.querySelector('input[name="f-ppf-tier"][value="3종"]');
-      if(r) r.checked = true;
+    if(hasPpf && !ppfTiers().length){
+      setPpfTiers([PPF_DEFAULT_TIER]);   // PPF 를 처음 켜면 기본 3종을 골라 둔다
     }
     renderPpfParts();
     renderProductBox();
   }
 
-  function setServices(list, tier, glass){
+  function setServices(list, tiers, glass){
     SERVICES.forEach(function(name){
       var el = document.querySelector('input[name="f-svc"][value="' + name + '"]');
       if(el) el.checked = list.indexOf(name) >= 0;
     });
-    if(tier && PPF_TIERS.indexOf(tier) >= 0){
-      var tr = document.querySelector('input[name="f-ppf-tier"][value="' + tier + '"]');
-      if(tr) tr.checked = true;
+    if(tiers){
+      var want = (Array.isArray(tiers) ? tiers : [tiers]).filter(function(t){ return PPF_TIERS.indexOf(t) >= 0; });
+      if(want.length) setPpfTiers(want);
     }
     if(glass && GLASS_TYPES.indexOf(glass) >= 0){
       var gr = document.querySelector('input[name="f-glass-type"][value="' + glass + '"]');
@@ -2619,8 +2753,25 @@
       showToast("체크한 항목의 보증기간으로 맞췄습니다");
     });
 
-    Array.prototype.forEach.call(document.querySelectorAll('input[name="f-svc"], input[name="f-ppf-tier"], input[name="f-glass-type"]'), function(el){
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="f-svc"], input[name="f-glass-type"]'), function(el){
       el.addEventListener("change", function(){
+        syncServiceUI();
+        syncWorkText();
+        syncTermFromServices(false);
+        render();
+      });
+    });
+
+    /* PPF 종류 버튼: 누를 때마다 켜짐/꺼짐(중복 선택). 마지막 하나를 끄면 PPF 선택도 함께 해제한다. */
+    Array.prototype.forEach.call(document.querySelectorAll("#ppf-tier-pills .ppf-pill"), function(btn){
+      btn.addEventListener("click", function(){
+        var on = btn.getAttribute("aria-pressed") === "true";
+        btn.setAttribute("aria-pressed", on ? "false" : "true");
+        if(on && !ppfTiers().length){
+          var ppfSvc = document.querySelector('input[name="f-svc"][value="PPF"]');
+          if(ppfSvc) ppfSvc.checked = false;
+          showToast("PPF 종류를 모두 해제해 PPF 선택도 함께 꺼졌습니다");
+        }
         syncServiceUI();
         syncWorkText();
         syncTermFromServices(false);
