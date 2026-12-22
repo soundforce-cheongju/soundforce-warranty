@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0c0e">
-<meta name="description" content="사운드포스 유리막 코팅 전자보증서 생성기 · 고객 휴대폰으로 바로 발송">
-<title>사운드포스 · 유리막 코팅 보증서</title>
+<meta name="description" content="사운드포스 전자보증서 생성기 (유리막코팅 · 가죽코팅 · 유리발수 · PPF) · 고객 휴대폰으로 바로 발송">
+<title>사운드포스 · 전자보증서</title>
 <style>
   :root{
     --bg:#0a0b0d;
@@ -318,6 +318,83 @@
     color:#b9b3a7;background:rgba(0,0,0,.32);text-overflow:ellipsis;cursor:pointer;
   }
   .link-row .ghost-btn{flex:0 0 auto;padding:8px 10px;font-size:11.5px;color:var(--gold-l);border-color:rgba(201,168,106,.35)}
+  /* ---------- 시공 서비스 체크 ---------- */
+  .svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .field label.svc-chip,.field label.ppf-pill{display:flex;margin-bottom:0;letter-spacing:0}
+  .field label.svc-chip{font-size:14px;font-weight:600;color:var(--muted)}
+  .svc-chip{
+    position:relative;display:flex;align-items:center;gap:9px;
+    min-height:48px;padding:11px 12px;border-radius:11px;
+    border:1px solid var(--line);background:var(--panel-2);
+    font-size:14px;font-weight:600;color:var(--muted);
+    cursor:pointer;user-select:none;-webkit-user-select:none;
+    transition:border-color .16s, background .16s, color .16s, box-shadow .16s;
+  }
+  .svc-chip input{position:absolute;opacity:0;width:0;height:0;margin:0}
+  .svc-chip .box{
+    width:20px;height:20px;flex:0 0 20px;border-radius:6px;
+    border:1.5px solid #4a4e57;background:rgba(0,0,0,.28);
+    display:grid;place-items:center;transition:.16s;
+  }
+  .svc-chip .box::after{
+    content:"";width:10px;height:5px;
+    border-left:2px solid #171308;border-bottom:2px solid #171308;
+    transform:rotate(-45deg) translate(0,-1px);opacity:0;transition:.12s;
+  }
+  .svc-chip .txt{line-height:1.25;white-space:nowrap}
+  .svc-chip input:checked ~ .txt{color:var(--gold-l)}
+  .svc-chip:has(input:checked){
+    border-color:rgba(201,168,106,.68);
+    background:linear-gradient(180deg,rgba(201,168,106,.17),rgba(201,168,106,.05));
+    color:var(--gold-l);
+    box-shadow:inset 0 0 0 1px rgba(201,168,106,.12);
+  }
+  .svc-chip input:checked + .box{
+    background:linear-gradient(160deg,#e8d3a0,#c9a86a);
+    border-color:rgba(233,215,174,.95);
+  }
+  .svc-chip input:checked + .box::after{opacity:1}
+  .svc-chip:has(input:focus-visible){box-shadow:0 0 0 3px rgba(201,168,106,.25)}
+  .svc-chip:active{transform:translateY(1px)}
+  .ppf-panel{
+    display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;margin-top:0;
+    transition:grid-template-rows .24s ease, opacity .18s ease, visibility .24s, margin-top .24s ease;
+  }
+  .ppf-panel.open{grid-template-rows:1fr;opacity:1;visibility:visible;margin-top:9px}
+  .ppf-panel .ppf-inner{overflow:hidden;min-height:0}
+  .ppf-box{
+    padding:11px 12px 12px;border-radius:12px;
+    border:1px solid rgba(201,168,106,.32);
+    background:linear-gradient(180deg,rgba(201,168,106,.10),rgba(201,168,106,.025));
+  }
+  .ppf-label{
+    display:flex;align-items:baseline;gap:7px;margin-bottom:8px;
+    font-size:11.5px;letter-spacing:.09em;color:var(--gold);font-weight:700;
+  }
+  .ppf-label small{font-size:11px;letter-spacing:0;color:var(--muted-2);font-weight:500}
+  .ppf-pills{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .ppf-pill{position:relative;display:flex;cursor:pointer;user-select:none;-webkit-user-select:none}
+  .ppf-pill input{position:absolute;opacity:0;width:0;height:0;margin:0}
+  .ppf-pill span{
+    flex:1;display:flex;align-items:center;justify-content:center;
+    min-height:46px;border-radius:10px;
+    border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.3);
+    color:var(--muted);font-size:15px;font-weight:700;letter-spacing:.02em;
+    transition:border-color .16s, background .16s, color .16s, box-shadow .16s, transform .12s;
+  }
+  .ppf-pill input:checked + span{
+    color:#171308;
+    background:linear-gradient(160deg,#e8d3a0,#c9a86a 55%,#b08f52);
+    border-color:rgba(233,215,174,.95);
+    box-shadow:0 6px 16px rgba(201,168,106,.22), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .ppf-pill input:focus-visible + span{box-shadow:0 0 0 3px rgba(201,168,106,.3)}
+  .ppf-pill:active span{transform:translateY(1px)}
+  #field-item{max-height:260px;transition:max-height .24s ease, padding .24s ease, opacity .16s ease, visibility .24s}
+  #field-item.cond-collapse{
+    max-height:0;padding-top:0;padding-bottom:0;opacity:0;overflow:hidden;
+    visibility:hidden;pointer-events:none;border-top-color:transparent;
+  }
   /* ---------- print ---------- */
   @page{size:A4 portrait;margin:0}
   @media print{
@@ -374,7 +451,7 @@
 
   <main class="cust-main">
     <div class="cust-card">
-      <img id="cust-img" alt="유리막 코팅 보증서" width="1240" height="1754">
+      <img id="cust-img" alt="사운드포스 전자 보증서" width="1240" height="1754">
     </div>
     <p class="cust-hint">이미지를 <b>길게 누르면</b> 사진 앱에 저장할 수 있어요.<br>아래 <b>보증서 이미지 저장</b> 버튼을 눌러도 됩니다.</p>
     <div class="cust-error" role="alert">
@@ -432,6 +509,46 @@
       </div>
 
       <div class="field">
+        <div class="lab">시공 서비스<span class="req">*</span></div>
+        <div class="svc-grid" id="svc-grid" role="group" aria-label="시공 서비스 선택">
+          <label class="svc-chip">
+            <input type="checkbox" id="svc-glass" name="f-svc" value="유리막코팅" checked>
+            <span class="box" aria-hidden="true"></span>
+            <span class="txt">유리막코팅</span>
+          </label>
+          <label class="svc-chip">
+            <input type="checkbox" id="svc-leather" name="f-svc" value="가죽코팅">
+            <span class="box" aria-hidden="true"></span>
+            <span class="txt">가죽코팅</span>
+          </label>
+          <label class="svc-chip">
+            <input type="checkbox" id="svc-rain" name="f-svc" value="유리발수">
+            <span class="box" aria-hidden="true"></span>
+            <span class="txt">유리발수</span>
+          </label>
+          <label class="svc-chip">
+            <input type="checkbox" id="svc-ppf" name="f-svc" value="PPF">
+            <span class="box" aria-hidden="true"></span>
+            <span class="txt">PPF</span>
+          </label>
+        </div>
+        <div class="ppf-panel" id="ppf-panel">
+          <div class="ppf-inner">
+            <div class="ppf-box">
+              <div class="ppf-label">PPF 종류 <small>한 가지를 선택하세요</small></div>
+              <div class="ppf-pills" role="radiogroup" aria-label="PPF 종류">
+                <label class="ppf-pill"><input type="radio" name="f-ppf-tier" value="3종" checked><span>3종</span></label>
+                <label class="ppf-pill"><input type="radio" name="f-ppf-tier" value="4종"><span>4종</span></label>
+                <label class="ppf-pill"><input type="radio" name="f-ppf-tier" value="5종"><span>5종</span></label>
+                <label class="ppf-pill"><input type="radio" name="f-ppf-tier" value="7종"><span>7종</span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hint">시공한 항목을 모두 체크하세요. 체크한 내용이 보증서 제목과 <b>시공 항목</b>에 표시됩니다.</div>
+      </div>
+
+      <div class="field" id="field-item">
         <label for="f-item">시공 품목 / 코팅제</label>
         <select id="f-item">
           <option value="프리미엄 유리막 코팅">프리미엄 유리막 코팅</option>
@@ -537,7 +654,7 @@
       <span class="note">탭하면 크게 볼 수 있어요</span>
     </div>
     <div class="canvas-frame">
-      <canvas id="cert" width="1240" height="1754" role="img" aria-label="유리막 코팅 보증서 미리보기"></canvas>
+      <canvas id="cert" width="1240" height="1754" role="img" aria-label="사운드포스 전자보증서 미리보기"></canvas>
     </div>
   </section>
 </main>
@@ -599,6 +716,76 @@
   var toastEl = $("#toast");
   var zoomEl = $("#zoom");
   var msgEdited = false;
+  var workEdited = false;
+
+  /* ============================================================
+     시공 서비스 (체크박스) · PPF 종류
+     ============================================================ */
+  var SERVICES = ["유리막코팅", "가죽코팅", "유리발수", "PPF"];
+  var PPF_TIERS = ["3종", "4종", "5종", "7종"];
+  var SERVICE_TITLES = {
+    "유리막코팅": ["유리막 코팅 보증서", "GLASS COATING WARRANTY CERTIFICATE"],
+    "가죽코팅":  ["가죽 코팅 보증서", "LEATHER COATING WARRANTY CERTIFICATE"],
+    "유리발수":  ["유리 발수 보증서", "GLASS WATER-REPELLENT WARRANTY CERTIFICATE"],
+    "PPF":       ["PPF 시공 보증서", "PAINT PROTECTION FILM WARRANTY CERTIFICATE"]
+  };
+  var SERVICE_CONFIRM_NAMES = {
+    "유리막코팅": "유리막 코팅", "가죽코팅": "가죽 코팅", "유리발수": "유리 발수", "PPF": "PPF"
+  };
+
+  function checkedServices(){
+    var out = [];
+    SERVICES.forEach(function(name){
+      var el = document.querySelector('input[name="f-svc"][value="' + name + '"]');
+      if(el && el.checked) out.push(name);
+    });
+    return out;
+  }
+
+  function ppfTier(){
+    var el = document.querySelector('input[name="f-ppf-tier"]:checked');
+    return el ? el.value : "";
+  }
+
+  function serviceLabel(name, ppf, spaced){
+    if(name === "PPF" && ppf) return spaced === false ? ("PPF(" + ppf + ")") : ("PPF (" + ppf + ")");
+    return name;
+  }
+
+  function serviceText(list, ppf, spaced){
+    return (list || []).map(function(name){ return serviceLabel(name, ppf, spaced); }).join(" · ");
+  }
+
+  function certTitle(d){
+    var list = d.services || [];
+    if(list.length === 1 && SERVICE_TITLES[list[0]]) return SERVICE_TITLES[list[0]][0];
+    if(list.length === 0) return "전자 보증서";
+    return "시공 보증서";
+  }
+
+  function certSubtitle(d){
+    var list = d.services || [];
+    if(list.length === 1 && SERVICE_TITLES[list[0]]) return SERVICE_TITLES[list[0]][1];
+    if(list.length === 0) return "ELECTRONIC WARRANTY CERTIFICATE";
+    return "INSTALLATION WARRANTY CERTIFICATE";
+  }
+
+  function certConfirmText(d){
+    var list = d.services || [];
+    if(list.length === 1 && SERVICE_CONFIRM_NAMES[list[0]]){
+      return "위와 같이 " + SERVICE_CONFIRM_NAMES[list[0]] + " 시공 및 보증 내용을 확인합니다.";
+    }
+    return "위와 같이 시공 및 보증 내용을 확인합니다.";
+  }
+
+  /* 체크한 서비스에 맞는 기본 시공 내용 (사용자가 직접 고친 뒤에는 덮어쓰지 않는다) */
+  function autoWorkText(){
+    var list = checkedServices();
+    var ppf = ppfTier();
+    if(list.length === 0) return DEFAULT_WORK;
+    if(list.length === 1 && list[0] === "유리막코팅") return DEFAULT_WORK;
+    return serviceText(list, ppf, true) + " 시공";
+  }
 
   /* ============================================================
      유틸
@@ -679,13 +866,25 @@
 
   function getData(){
     var iso = $("#f-date").value || todayISO();
+    var services = checkedServices();
+    var ppf = ppfTier();
+    var product = (services.indexOf("유리막코팅") >= 0) ? itemValue() : "";
+    var itemRow = services.length ? services.map(function(name){
+      if(name === "유리막코팅") return product || "유리막코팅";
+      return serviceLabel(name, ppf, true);
+    }).join(" · ") : "—";
     return {
       no:       ($("#f-no").value || "").trim(),
       customer: ($("#f-customer").value || "").trim(),
       phone:    ($("#f-phone").value || "").trim(),
       car:      ($("#f-car").value || "").trim(),
       plate:    ($("#f-plate").value || "").trim(),
-      item:     itemValue(),
+      item:     itemRow,
+      product:  product,
+      services: services,
+      ppf:      ppf,
+      serviceText: serviceText(services, ppf, true),
+      serviceMsg:  serviceText(services, ppf, false),
       date:     isoToPretty(iso),
       term:     termLabel(),
       expiry:   isoToPretty(expireISO()),
@@ -707,12 +906,13 @@
   function buildMessage(d){
     var s = d.shop;
     var lines = [];
-    lines.push("[" + s.name + "] 유리막 코팅 보증서가 발급되었습니다.");
+    lines.push("[" + s.name + "] " + certTitle(d) + "가 발급되었습니다.");
     lines.push("");
     if(d.customer) lines.push("· 고객명 : " + d.customer);
     if(d.car)      lines.push("· 차종 : " + d.car);
     if(d.plate)    lines.push("· 차량번호 : " + d.plate);
-    if(d.item)     lines.push("· 시공 품목 : " + d.item);
+    if(d.serviceMsg) lines.push("· 시공 항목 : " + d.serviceMsg);
+    if(d.product)  lines.push("· 시공 품목 : " + d.product);
     lines.push("· 시공일 : " + d.date);
     lines.push("· 보증기간 : " + d.term + " (" + d.expiry + " 까지)");
     if(d.no)       lines.push("· 보증서 번호 : " + d.no);
@@ -769,12 +969,16 @@
 
   /* 지금 입력된 보증서 정보 (원본 값) */
   function sourceFromForm(){
+    var services = checkedServices();
+    var ppf = ppfTier();
     return {
       no:        ($("#f-no").value || "").trim(),
       name:      ($("#f-customer").value || "").trim(),
       car:       ($("#f-car").value || "").trim(),
       plate:     ($("#f-plate").value || "").trim(),
-      product:   itemValue().trim(),
+      product:   (services.indexOf("유리막코팅") >= 0) ? itemValue().trim() : "",
+      services:  services,
+      ppf:       ppf,
       date:      $("#f-date").value || "",
       months:    parseInt($("#f-term").value, 10) || 36,
       details:   ($("#f-work").value || "").trim(),
@@ -794,6 +998,9 @@
     if(src.car)     o.car = src.car;
     if(src.plate)   o.pl = src.plate;
     if(src.product) o.pr = src.product;
+    var svc = src.services || [];
+    if(!(svc.length === 1 && svc[0] === "유리막코팅")) o.sv = svc;   // 기본(유리막코팅만)은 생략 → 예전 링크와 같은 모양
+    if(src.ppf && svc.indexOf("PPF") >= 0) o.pt = src.ppf;
     if(src.date)    o.dt = src.date;
     if(src.months)  o.yr = src.months;
     if(src.details) o.de = src.details;
@@ -871,6 +1078,21 @@
     $("#f-shop").value = o.sn || SHOP_DEFAULT.name;
     $("#f-tel").value  = o.sp || SHOP_DEFAULT.tel;
     $("#f-addr").value = o.sa || SHOP_DEFAULT.addr;
+
+    /* 시공 서비스 · PPF 종류 (예전 링크에는 sv/pt 가 없으므로 유리막코팅으로 본다) */
+    var svc = null;
+    if(Array.isArray(o.sv)){
+      svc = SERVICES.filter(function(name){ return o.sv.indexOf(name) >= 0; });
+    }
+    if(!svc) svc = ["유리막코팅"];
+    SERVICES.forEach(function(name){
+      var el = document.querySelector('input[name="f-svc"][value="' + name + '"]');
+      if(el) el.checked = svc.indexOf(name) >= 0;
+    });
+    var tier = (PPF_TIERS.indexOf(o.pt) >= 0) ? o.pt : "3종";
+    var tr = document.querySelector('input[name="f-ppf-tier"][value="' + tier + '"]');
+    if(tr) tr.checked = true;
+    syncServiceUI();
   }
 
   function copyText(txt, okMsg){
@@ -1060,7 +1282,7 @@
     var subW = c.measureText(d.shop.name + " · 청주").width;
     c.fillStyle = MUTED;
     c.font = "400 11.5px " + SANS;
-    lsText(c, "GLASS COATING & DETAILING", 168 + subW + 22, 165, 2.2, "left");
+    lsText(c, "COATING · PPF · DETAILING", 168 + subW + 22, 165, 2.2, "left");
 
     c.textAlign = "right";
     c.fillStyle = "rgba(201,168,106,0.62)";
@@ -1085,17 +1307,20 @@
     c.fillStyle = "#0d0e11";
     c.beginPath(); c.arc(W / 2, 212.5, 2.2, 0, Math.PI * 2); c.fill();
 
-    /* 타이틀 */
+    /* 타이틀 (체크한 시공 서비스에 따라 달라진다) */
     c.textAlign = "center";
     c.fillStyle = IVORY;
     c.font = "600 64px " + SERIF;
-    lsText(c, "유리막 코팅 보증서", W / 2, 320, 11, "center");
+    lsText(c, certTitle(d), W / 2, 320, 11, "center");
 
+    var subText = certSubtitle(d);
     c.fillStyle = "rgba(201,168,106,0.95)";
     c.font = "500 13px " + SANS;
-    lsText(c, "GLASS COATING WARRANTY CERTIFICATE", W / 2, 358, 5, "center");
+    var subSp = 5;
+    while(lsWidth(c, subText, subSp) > W - 260 && subSp > 1.5) subSp -= 0.5;
+    lsText(c, subText, W / 2, 358, subSp, "center");
 
-    var oy = 392;
+    var oy = 388;
     var g2 = c.createLinearGradient(W / 2 - 150, 0, W / 2 + 150, 0);
     g2.addColorStop(0, "rgba(201,168,106,0)");
     g2.addColorStop(0.5, "rgba(201,168,106,0.7)");
@@ -1107,6 +1332,9 @@
     diamond(c, W / 2, oy + 0.5, 6.5, null);
     diamond(c, W / 2, oy + 0.5, 3, GOLD);
     c.textAlign = "left";
+
+    /* 체크한 시공 서비스 배지 */
+    drawServiceChips(c, d, 420);
 
     /* 항목 */
     var rows = [
@@ -1235,7 +1463,7 @@
 
     c.fillStyle = "rgba(242,237,227,0.72)";
     c.font = "400 15px " + SANS;
-    c.fillText("위와 같이 유리막 코팅 시공 및 보증 내용을 확인합니다.", 118, confirmY);
+    c.fillText(certConfirmText(d), 118, confirmY);
 
     c.fillStyle = IVORY;
     c.font = "500 21px " + SANS;
@@ -1268,7 +1496,7 @@
 
     c.fillStyle = "rgba(201,168,106,0.55)";
     c.font = "500 10.5px " + SANS;
-    lsText(c, "SOUNDFORCE · CHEONGJU · GLASS COATING SPECIALIST", 118, fy + 84, 2, "left");
+    lsText(c, "SOUNDFORCE · CHEONGJU · COATING & PPF SPECIALIST", 118, fy + 84, 2, "left");
 
     c.textAlign = "center";
     c.fillStyle = "rgba(156,150,137,0.75)";
@@ -1288,6 +1516,57 @@
     g.addColorStop(1, "rgba(201,168,106,0)");
     c.fillStyle = g;
     c.fillRect(startX, y - 6, (W - 118) - startX, 1);
+  }
+
+  function roundRectPath(c, x, y, w, h, r){
+    var rr = Math.min(r, h / 2, w / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  /* 체크한 시공 서비스를 타이틀 아래 금색 배지로 그린다 */
+  function drawServiceChips(c, d, centerY){
+    var list = d.services || [];
+    if(!list.length) return;
+    var labels = list.map(function(name){ return serviceLabel(name, d.ppf, true); });
+    var padX = 19, gap = 10, chipH = 32, size = 15.5, maxW = W - 220;
+    function fontFor(sz){ return "600 " + sz + "px " + SANS; }
+    function measure(sz){
+      c.font = fontFor(sz);
+      var ws = labels.map(function(t){ return c.measureText(t).width + padX * 2; });
+      var tot = 0;
+      for(var i = 0; i < ws.length; i++) tot += ws[i] + (i ? gap : 0);
+      return { ws: ws, tot: tot };
+    }
+    var m = measure(size);
+    while(m.tot > maxW && size > 11){
+      size -= 0.5;
+      m = measure(size);
+    }
+    var x = (W - m.tot) / 2;
+    var top = centerY - chipH / 2;
+    c.save();
+    c.font = fontFor(size);
+    c.textBaseline = "middle";
+    c.textAlign = "center";
+    labels.forEach(function(t, i){
+      var w = m.ws[i];
+      roundRectPath(c, x, top, w, chipH, chipH / 2);
+      c.fillStyle = "rgba(201,168,106,0.13)";
+      c.fill();
+      c.strokeStyle = "rgba(201,168,106,0.72)";
+      c.lineWidth = 1.2;
+      c.stroke();
+      c.fillStyle = GOLD_L;
+      c.fillText(t, x + w / 2, centerY + 1);
+      x += w + gap;
+    });
+    c.restore();
   }
 
   function drawSeal(c, cx, cy, r, shopName){
@@ -1362,18 +1641,21 @@
         draw(out, EXPORT_SCALE, d);                 // 2480 x 3508 (300dpi)
         custImgURL = out.toDataURL("image/png");
         var img = $("#cust-img");
-        if(img && img.tagName === "IMG") img.src = custImgURL;
+        if(img && img.tagName === "IMG"){
+          img.src = custImgURL;
+          img.alt = d.shop.name + " " + certTitle(d);
+        }
       }catch(e){
         // data URL 을 못 만들면 캔버스를 그대로 보여 준다
         var cv = document.createElement("canvas");
         draw(cv, 1, d);
         cv.setAttribute("role", "img");
-        cv.setAttribute("aria-label", "유리막 코팅 보증서");
+        cv.setAttribute("aria-label", certTitle(d) + " 미리보기");
         var img2 = $("#cust-img");
         if(img2 && img2.parentNode) img2.parentNode.replaceChild(cv, img2);
       }
       custFileName = certificateFileName(d);
-      document.title = d.shop.name + " 유리막 코팅 보증서" + (d.customer ? " · " + d.customer : "");
+      document.title = d.shop.name + " " + certTitle(d) + (d.customer ? " · " + d.customer : "");
     };
 
     paint();
@@ -1398,7 +1680,7 @@
     try{
       var a = document.createElement("a");
       a.href = custImgURL;
-      a.download = custFileName || "유리막 코팅 보증서.png";
+      a.download = custFileName || "전자 보증서.png";
       a.rel = "noopener";
       document.body.appendChild(a);
       a.click();
@@ -1477,6 +1759,34 @@
     if(on && !$("#f-item-custom").value) $("#f-item-custom").focus();
   }
 
+  /* 체크 상태에 따라 PPF 종류 보이기 · 코팅제 칸 숨기기 */
+  function syncServiceUI(){
+    var list = checkedServices();
+    var hasPpf = list.indexOf("PPF") >= 0;
+    var hasGlass = list.indexOf("유리막코팅") >= 0;
+    var panel = $("#ppf-panel");
+    if(panel) panel.classList.toggle("open", hasPpf);
+    if(hasPpf && !ppfTier()){
+      var r = document.querySelector('input[name="f-ppf-tier"][value="3종"]');
+      if(r) r.checked = true;
+    }
+    var itemField = $("#field-item");
+    if(itemField) itemField.classList.toggle("cond-collapse", !hasGlass);
+    if(hasGlass) syncItemCustom();
+  }
+
+  function setServices(list, tier){
+    SERVICES.forEach(function(name){
+      var el = document.querySelector('input[name="f-svc"][value="' + name + '"]');
+      if(el) el.checked = list.indexOf(name) >= 0;
+    });
+    if(tier && PPF_TIERS.indexOf(tier) >= 0){
+      var tr = document.querySelector('input[name="f-ppf-tier"][value="' + tier + '"]');
+      if(tr) tr.checked = true;
+    }
+    syncServiceUI();
+  }
+
   function loadShop(){
     var s = SHOP_DEFAULT;
     try{
@@ -1512,9 +1822,11 @@
 
     $("#f-no").value = makeNumber();
     $("#f-date").value = todayISO();
-    $("#f-work").value = DEFAULT_WORK;
-    $("#f-notice").value = DEFAULT_NOTICE;
     loadShop();
+    workEdited = false;
+    syncServiceUI();
+    $("#f-work").value = autoWorkText();
+    $("#f-notice").value = DEFAULT_NOTICE;
     syncItemCustom();
 
     ["#f-no", "#f-customer", "#f-phone", "#f-car", "#f-plate", "#f-date", "#f-term",
@@ -1524,6 +1836,16 @@
         n.addEventListener("input", render);
         n.addEventListener("change", render);
       });
+
+    $("#f-work").addEventListener("input", function(){ workEdited = true; });
+
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="f-svc"], input[name="f-ppf-tier"]'), function(el){
+      el.addEventListener("change", function(){
+        syncServiceUI();
+        if(!workEdited) $("#f-work").value = autoWorkText();
+        render();
+      });
+    });
 
     $("#f-item").addEventListener("change", function(){ syncItemCustom(); render(); });
     $("#f-stamp").addEventListener("change", render);
@@ -1580,9 +1902,12 @@
       $("#f-car").value = "카니발 하이리무진";
       $("#f-plate").value = "12가 3456";
       $("#f-item").value = "프리미엄 유리막 코팅";
+      $("#f-item-custom").value = "";
+      setServices(["유리막코팅"], "3종");
       $("#f-date").value = todayISO();
       $("#f-term").value = "36";
-      $("#f-work").value = "전처리 탈지 · 정밀 광택 · 유리막 코팅 2코트 시공";
+      workEdited = false;
+      $("#f-work").value = autoWorkText();
       syncItemCustom();
       msgEdited = false;
       render();
@@ -1596,10 +1921,12 @@
       $("#f-plate").value = "";
       $("#f-item").value = "프리미엄 유리막 코팅";
       $("#f-item-custom").value = "";
+      setServices(["유리막코팅"], "3종");
       $("#f-no").value = makeNumber();
       $("#f-date").value = todayISO();
       $("#f-term").value = "36";
-      $("#f-work").value = DEFAULT_WORK;
+      workEdited = false;
+      $("#f-work").value = autoWorkText();
       $("#f-notice").value = DEFAULT_NOTICE;
       msgEdited = false;
       syncItemCustom();
@@ -1630,7 +1957,7 @@
         if(navigator.share && canShareFiles){
           navigator.share({
             files: [file],
-            title: d.shop.name + " 유리막 코팅 보증서",
+            title: d.shop.name + " " + certTitle(d),
             text: text
           }).then(function(){
             showToast("공유 창에서 카톡이나 문자를 골라 보내세요");
@@ -1641,7 +1968,7 @@
           });
         }else if(navigator.share){
           navigator.share({
-            title: d.shop.name + " 유리막 코팅 보증서",
+            title: d.shop.name + " " + certTitle(d),
             text: text
           }).then(function(){}).catch(function(){});
           downloadBlob(blob, name);
